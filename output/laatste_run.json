@@ -1,37 +1,39 @@
 {
-  "tijdstip": "2026-12-04T06:37:02",
-  "van": "2026-12-02",
-  "tot": "2026-12-04",
+  "tijdstip": "2026-12-07T17:26:13",
+  "van": "2026-12-03",
+  "tot": "2026-12-07",
   "bronnen": {
     "ted": {
       "ok": true,
-      "aantal": 1761
+      "aantal": 1855
     },
     "tenderned": {
       "ok": true,
-      "aantal": 405
+      "aantal": 438
     },
     "boamp": {
       "ok": true,
-      "aantal": 334
+      "aantal": 523
     },
     "pmp_lu": {
       "ok": true,
-      "aantal": 2
+      "aantal": 3
     },
     "coming_up": {
       "ok": true,
-      "aantal": 337
+      "aantal": 340
     }
   },
-  "nieuw": 76,
+  "nieuw": 106,
   "nieuw_per_profiel": {
-    "it_diensten": 23,
-    "transactioneel_drukwerk": 2,
-    "eenmalige_levering": 21,
-    "niet_gegund": 25,
     "consultancy": 8,
-    "algemeen_drukwerk": 5,
-    "betalingen_incasso": 1
+    "ux_design": 3,
+    "it_diensten": 14,
+    "niet_gegund": 35,
+    "algemeen_drukwerk": 12,
+    "eenmalige_levering": 35,
+    "betalingen_incasso": 2,
+    "transactioneel_drukwerk": 3,
+    "ai": 1
   }
 }
