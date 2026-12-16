@@ -10,7 +10,8 @@
     "ted": true,
     "tenderned": true,
     "boamp": true,
-    "pmp_lu": true
+    "pmp_lu": true,
+    "eprocurement": false
   },
   "eerste_run_dagen_terug": 7,
   "dashboard_dagen_bewaren": 60,
@@ -40,7 +41,8 @@
       "luik": "documenten",
       "zoek_in_percelen": true,
       "soort": [
-        "oproep"
+        "oproep",
+        "vooraankondiging"
       ],
       "cpv": [
         "79823",
@@ -163,7 +165,8 @@
       "luik": "documenten",
       "zoek_in_percelen": true,
       "soort": [
-        "oproep"
+        "oproep",
+        "vooraankondiging"
       ],
       "cpv": [
         "641",
@@ -192,6 +195,27 @@
         "machines à affranchir",
         "postdienst*",
         "postbezorging",
+        "postophaal*",
+        "postophaling*",
+        "postinzameling",
+        "postafhaling",
+        "postbedeling",
+        "postverdeling",
+        "postdistributie",
+        "postronde*",
+        "ophalen van de post",
+        "ophaling van post",
+        "ophaling van de post",
+        "ophalen en bezorgen van post",
+        "ophaling en bedeling",
+        "afhalen van post",
+        "afhaling van post",
+        "post ophalen",
+        "uitgaande post",
+        "restpost",
+        "ramassage du courrier",
+        "enlèvement du courrier",
+        "levée du courrier",
         "postbehandeling",
         "postverzending",
         "postverwerking",

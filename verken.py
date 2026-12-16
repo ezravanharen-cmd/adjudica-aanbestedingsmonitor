@@ -1,28 +1,19 @@
-import json,re
-from playwright.sync_api import sync_playwright
-out=open("diag.txt","w")
-def p(*a): print(*a,file=out,flush=True)
-with sync_playwright() as pw:
-    b=pw.chromium.launch(); pg=b.new_context(locale="nl-BE").new_page()
-    def resp(r):
-        if "/api/sea/" in r.url:
-            q=r.request
-            p("REQ",q.method,r.url,r.status,"BODY",q.post_data,"HEADERS",{k:("<weg>" if k=="authorization" else v) for k,v in q.headers.items()})
-            try: p("RESP",json.dumps(r.json(),ensure_ascii=False)[:6000])
-            except Exception as e: p("RESP?",e)
-    pg.on("response",resp)
-    pg.goto("https://www.publicprocurement.be/",wait_until="networkidle",timeout=90000)
-    p("URL",pg.url); p(pg.inner_text("body")[:3000])
-    links=pg.eval_on_selector_all("a","e=>e.map(x=>[x.innerText.trim(),x.href])"); p("LINKS",links)
-    terms=[h for t,h in links if re.search(r"(?i)voorwaard|terms|conditions|disclaimer",t+h)]
-    try:
-        pg.goto("https://www.publicprocurement.be/bda",wait_until="networkidle",timeout=90000); p("BDA",pg.url,pg.inner_text("body")[:2500])
-    except Exception as e: p("BDA fout",e)
-    for h in dict.fromkeys(terms):
+import monitor as m,json,datetime as dt,collections,traceback
+out={}
+orig=m.http_json; tok={}; tel=[0]
+def spy(u,b=None,h=None,**k):
+    if h and "Authorization" in h: tok.update(h)
+    tel[0]+=1; return orig(u,b,h,**k)
+m.http_json=spy
+try:
+    T=dt.date.today(); R=m.haal_eproc({},T-dt.timedelta(2),T)
+    out["n"]=len(R); out["aanvragen"]=tel[0]; out["soort"]=dict(collections.Counter(r["soort"] for r in R)); out["dat"]=[min(r["gepubliceerd"] for r in R),max(r["gepubliceerd"] for r in R)]
+    out["vb"]=R[:2]
+    for terms in (["Fluvius"],["postdiensten"],["postophaling"]):
+        m.time.sleep(1.5)
         try:
-            if h.lower().split("?")[0].endswith(".pdf"):
-                r=pg.request.get(h); open("terms.pdf","wb").write(r.body()); import subprocess
-                p("\nTERMS",h,r.status); p(subprocess.run(["pdftotext","-layout","terms.pdf","-"],capture_output=True,text=True).stdout[:30000])
-            else:
-                pg.goto(h,wait_until="networkidle",timeout=60000); p("\nTERMS",h,pg.url); p(pg.inner_text("body")[:30000])
-        except Exception as e: p("TERMS fout",h,e)
+            j=spy(m.EPROC+"/api/sea/search/publications",{"includeOrganisationChildren":True,"page":1,"pageSize":100,"terms":terms},tok)
+            out[terms[0]]=[j.get("totalCount")]+[dict(m.eproc_naar_record(p),ted=p.get("tedPublished"),st=p.get("noticeSubType")) for p in j["publications"]]
+        except Exception as e: out[terms[0]]=str(e)[:500]
+except Exception: out["fout"]=traceback.format_exc()[-1500:]
+json.dump(out,open("diag.txt","w"),ensure_ascii=False)
