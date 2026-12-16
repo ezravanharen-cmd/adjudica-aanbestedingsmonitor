@@ -186,7 +186,7 @@ def ted_soort(nt):
         return "resultaat"
     if nt.startswith("cn-") or nt in ("pin-cfc-standard", "pin-cfc-social", "pin-rtl", "subco", "qu-sy"):
         return "oproep"
-    if nt.startswith("pin"):
+    if nt.startswith("pin") or nt == "pmc":  # pmc = voorafgaande marktconsultatie
         return "vooraankondiging"
     if nt.startswith("corr"):
         return "rectificatie"

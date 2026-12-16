@@ -155,7 +155,7 @@ const T = {
     sortWaarde:"Hoogste geraamde waarde", alleenNieuw:"Alleen nieuw", open:"Deadline nog niet verstreken", favorieten:"Favorieten", favoriet:"Favoriet", categorieen:"Categorieën", comingUp:"Coming up",
     cuIntro:n=>`Lopende contracten die in de komende ${n} maanden aflopen (inclusief mogelijke verlengingen), plus vooraankondigingen. Bron: gunningsberichten en aankondigingen op TED.`,
     cuSub:n=>`Contracten die binnen ${n} maanden aflopen`, leverancier:"Huidige leverancier", looptAf:"Loopt af", verlengdTot:"met verlengingen tot",
-    geschat:"geschat", vooraankondiging:"Vooraankondiging", over:n=>n<=0?"Deze maand":n===1?"Over 1 maand":`Over ${n} maanden`,
+    geschat:"geschat", vooraankondiging:"Marktbevraging / vooraankondiging", over:n=>n<=0?"Deze maand":n===1?"Over 1 maand":`Over ${n} maanden`,
     cuLeeg:"Geen aflopende contracten gevonden voor deze filters.", gegund:"Gegund", aangekondigd:"Aangekondigd",
     favLeeg:"Nog geen favorieten. Klik op ☆ Favoriet bij een publicatie om ze hier te bewaren.",
     meer:"Meer tonen", bijgewerkt:"Bijgewerkt", publicaties:n=>`${n} publicatie${n===1?"":"s"}`, getoond:n=>`${n} getoond`,
@@ -177,7 +177,7 @@ const T = {
     sortWaarde:"Valeur estimée la plus élevée", alleenNieuw:"Nouveaux uniquement", open:"Date limite non dépassée", favorieten:"Favoris", favoriet:"Favori", categorieen:"Catégories", comingUp:"À venir",
     cuIntro:n=>`Contrats en cours arrivant à échéance dans les ${n} prochains mois (reconductions possibles comprises), ainsi que les avis de préinformation. Source : avis d'attribution et de marché publiés sur TED.`,
     cuSub:n=>`Contrats arrivant à échéance sous ${n} mois`, leverancier:"Titulaire actuel", looptAf:"Échéance", verlengdTot:"avec reconductions jusqu'au",
-    geschat:"estimée", vooraankondiging:"Avis de préinformation", over:n=>n<=0?"Ce mois-ci":n===1?"Dans 1 mois":`Dans ${n} mois`,
+    geschat:"estimée", vooraankondiging:"Consultation du marché / préinformation", over:n=>n<=0?"Ce mois-ci":n===1?"Dans 1 mois":`Dans ${n} mois`,
     cuLeeg:"Aucun contrat arrivant à échéance pour ces filtres.", gegund:"Attribué", aangekondigd:"Publié",
     favLeeg:"Aucun favori pour l'instant. Cliquez sur ☆ Favori à côté d'un avis pour le conserver ici.",
     meer:"Afficher plus", bijgewerkt:"Mis à jour", publicaties:n=>`${n} avis`, getoond:n=>`${n} affichés`,
@@ -415,7 +415,8 @@ function rij(it){
   let rechts="";
   if (it.niet_gegund) rechts=`<span class="pill ${it.reden_code==="no-rece"?"crit":"warn"}">${it.reden_code==="no-rece"?t("geenKandidaten"):t("nietGegund")}</span>`;
   else if (d!==null) rechts=`<span class="pill ${d<0?"":d<=7?"crit":d<=14?"warn":"ok"}">${d<0?t("verstreken"):d===0?t("vandaag"):t("dagen")(d)}</span><span>${fmtDatum(it.deadline)}</span>`;
-  else rechts=`<span class="pill">${t("geenDeadline")}</span>`;
+  else if (it.soort!=="vooraankondiging") rechts=`<span class="pill">${t("geenDeadline")}</span>`;
+  if (it.soort==="vooraankondiging") rechts=`<span class="pill warn">${t("vooraankondiging")}</span>`+rechts;
   if (it.waarde) rechts+=`<span class="value">${fmtWaarde(it.waarde,it.munt)}</span>`;
   const tags = Object.entries(it.profielen||{}).filter(([p])=>!(it.niet_gegund&&p==="niet_gegund")).map(([p,why])=>`<span class="tag" title="${esc(waarom(why))}">${esc(profielNaam(p))} <i>· ${esc(waarom(why))}</i></span>`).join("")
     + (it.sectoren||[]).map(p=>`<span class="tag">${t("sector")}: ${esc(profielNaam(p))}</span>`).join("");
