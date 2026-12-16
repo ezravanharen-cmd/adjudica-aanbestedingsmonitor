@@ -10,18 +10,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
-          python3 - <<'PY'
-          import monitor as m, json
-          out={}
-          F=["publication-number","notice-type","notice-title","buyer-name","classification-cpv","publication-date","description-lot"]
-          for k,q in {
-            "fluvius":'buyer-name~"Fluvius" AND publication-date>=20260601',
-            "post_be_vooraf":'buyer-country IN (BEL) AND classification-cpv IN (64000000 64100000 64110000 64111000 64112000 64113000 64120000 64121000 64121100 64121200 64122000) AND publication-date>=20260601',
-            "types":'buyer-country IN (BEL) AND publication-date>=20261115'}.items():
-              try:
-                  out[k]=[{"id":n["publication-number"],"type":n.get("notice-type"),"dat":(n.get("publication-date") or "")[:10],"cpv":sorted(set(m.lijst(n.get("classification-cpv")))),"koper":m.kies_taal(n.get("buyer-name")),"titel":m.kies_taal(n.get("notice-title")),"d":m.kies_taal(n.get("description-lot"))[:300]} for n in m.ted_alle(q,F,20)]
-              except Exception as e: out[k]=str(e)
-          json.dump(out,open("diag.json","w"),ensure_ascii=False)
-          PY
+          for u in "https://www.publicprocurement.be/" "https://www.publicprocurement.be/api/sea/search/publications?terms=fluvius" ; do echo "GET $u"; curl -sS -m 30 -o o.txt -w '%{http_code} %{content_type}\n' "$u"; head -c 400 o.txt; echo; done > diag.txt 2>&1 || true
+          echo POST >> diag.txt
+          curl -sS -m 30 -w '\n%{http_code}\n' -H 'content-type: application/json' -d '{"terms":["fluvius","post"],"page":1,"pageSize":25}' https://www.publicprocurement.be/api/sea/search/publications 2>&1 | head -c 3000 >> diag.txt || true
           git config user.name aanbestedingsmonitor; git config user.email aanbestedingsmonitor@users.noreply.github.com
-          git add diag.json; git commit -qm diag; git push
+          git add diag.txt; git commit -qm diag; git push
