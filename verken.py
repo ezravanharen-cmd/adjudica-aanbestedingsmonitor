@@ -18,9 +18,16 @@ alle=set()
 for u,t in list(seen.items()):
     for x in re.findall(r'["\'](?:\./|assets/|/assets/)([\w\-.]+\.js)["\']',t): alle.add(B+"/assets/"+x)
 p("chunks",len(alle),sorted(x.split("/")[-1] for x in alle))
-K=re.compile(r'(?i)foot|terms|legal|disclaim|condition|policy|privacy|about|help|app-|layout|locale|lang|messages|(?:^|/)(?:nl|en|fr)[-.]')
-for u in sorted(x for x in alle if x not in seen and K.search(x.split("/")[-1]))[:40]: seen[u]=get(u)[2]
+
+for u in sorted(alle):
+    if u not in seen: seen[u]=get(u)[2]
+urls=set()
 for u,t in seen.items():
     f=u.split("/")[-1]
-    for m in re.finditer(r'(?i)disclaimer|gebruiksvoorwaarden|gebruikersvoorwaarden|conditions (?:générales |d.utilisation)|terms (?:of|and) |termsOf|termsAnd|legalNotice|overbelast|surcharge|automatis(?:ch|é|ed)|https?://[\w.]*bosa[\w./\-]*|[\w.\-/:]+(?:terms|disclaimer|conditions|voorwaarden)[\w.\-/]*\.(?:pdf|html)',t):
-        p(f,"..",red(t[max(0,m.start()-120):m.end()+250]).replace("\n"," "))
+    for m in re.finditer(r'termsOfUsageUrl|loadLocaleMessages|setLocaleMessage|/locales?/|api/lex/[\w/\-${}.]*|i18n/[\w/\-${}.]*',t):
+        p(f,"..",red(t[max(0,m.start()-150):m.end()+260]).replace("\n"," "))
+    for m in re.finditer(r'termsOfUsageUrl["\']?\s*:\s*["\'`]([^"\'`]+)',t): urls.add(m.group(1))
+p("TERMSURLS",urls)
+import html
+for x in urls:
+    s,c,t=get(urllib.parse.urljoin(B,x)); p("\nTERMS",x,s,c,len(t)); p(re.sub(r"\s+"," ",html.unescape(re.sub(r"(?s)<(script|style).*?</\1>|<[^>]+>"," ",t)))[:15000])
