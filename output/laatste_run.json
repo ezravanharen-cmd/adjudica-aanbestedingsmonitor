@@ -24,12 +24,11 @@
       "aantal": 339
     }
   },
-  "nieuw": 50,
+  "nieuw": 18,
   "nieuw_per_profiel": {
-    "algemeen_drukwerk": 8,
-    "postdiensten": 14,
-    "transactioneel_drukwerk": 1,
     "niet_gegund": 1,
-    "eenmalige_levering": 26
+    "eenmalige_levering": 2,
+    "postdiensten": 14,
+    "transactioneel_drukwerk": 1
   }
 }

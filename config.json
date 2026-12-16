@@ -38,6 +38,7 @@
       "id": "transactioneel_drukwerk",
       "naam": "Transactioneel drukwerk & hybride post",
       "luik": "documenten",
+      "zoek_in_percelen": true,
       "soort": [
         "oproep"
       ],
@@ -160,6 +161,7 @@
       "id": "postdiensten",
       "naam": "Postdiensten",
       "luik": "documenten",
+      "zoek_in_percelen": true,
       "soort": [
         "oproep"
       ],

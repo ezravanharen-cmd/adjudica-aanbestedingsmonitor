@@ -688,7 +688,7 @@ class Matcher:
                 if c.startswith(x):
                     return "CPV " + c
         term = self._zoek(self.kw, ruw, gv)
-        if not term and p.get("luik") == "documenten" and r.get("percelen"):
+        if not term and p.get("zoek_in_percelen") and r.get("percelen"):
             # drukwerk en post zitten vaak in een apart perceel van een grotere opdracht
             ruw = re.sub(r"\s+", " ", r["percelen"])
             term = self._zoek(self.kw, ruw, vouw(ruw))
@@ -887,6 +887,9 @@ def main():
                 reden = m.match(r)
                 if reden:
                     treffers[m.p["id"]] = reden
+            if r["id"] in hertoets and not r["cpv"]:
+                # geen detail (CPV) opgehaald: dan is enkel een trefwoord betrouwbaar, geen algemene regel
+                treffers = {k: v for k, v in treffers.items() if v.startswith("trefwoord")}
             if r["id"] in bekend and not (r["id"] in hertoets and treffers):
                 continue  # al verwerkt in een eerdere run
             hertoets.discard(r["id"])
