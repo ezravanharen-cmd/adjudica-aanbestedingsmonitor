@@ -503,7 +503,8 @@ def haal_eproc(cfg, van, tot):
                             b"grant_type=client_credentials&scope=openid",
                             {"Authorization": "Basic " + code, "Content-Type": "application/x-www-form-urlencoded"}))["access_token"]
     uit, gezien, pagina = [], set(), 1
-    while pagina <= 80:  # nieuwste eerst; stoppen zodra de periode voorbij is
+    # nieuwste eerst; stoppen zodra de periode voorbij is (de site toont maximaal 10.000 berichten = 100 pagina's)
+    while pagina <= 100:
         j = http_json(EPROC + "/api/sea/search/publications",
                       {"includeOrganisationChildren": True, "page": pagina, "pageSize": 100},
                       {"Authorization": "Bearer " + token, "BelGov-Trace-Id": str(uuid.uuid4()), "Accept-Language": "nl"})
@@ -515,6 +516,8 @@ def haal_eproc(cfg, van, tot):
                 continue
             gezien.add(r["id"])
             uit.append(r)
+        if pagina == 100:
+            log.warning("e-Procurement: grens van 10.000 berichten bereikt; oudste dagen mogelijk onvolledig")
         if not pubs or max(datum(p.get("publicationDate")) for p in pubs) < van.isoformat():
             break
         pagina += 1
