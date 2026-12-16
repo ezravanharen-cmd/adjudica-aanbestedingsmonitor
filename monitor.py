@@ -120,6 +120,13 @@ def kies_taal(v, voorkeur=("nld", "fra", "eng", "deu")):
     return str(v)
 
 
+def alle_percelen(v, voorkeur=("nld", "fra", "eng", "deu")):
+    """Teksten van alle percelen in de voorkeurstaal (kies_taal geeft enkel het eerste perceel)."""
+    if isinstance(v, dict):
+        v = next((v[t] for t in voorkeur if v.get(t)), None) or next((x for x in v.values() if x), None)
+    return list(dict.fromkeys(str(x) for x in lijst(v) if x))
+
+
 def lijst(v):
     if v is None:
         return []
@@ -221,7 +228,9 @@ def ted_naar_record(n):
         reden += " (enkele percelen)"
     waarden = [float(x) for x in lijst(n.get("estimated-value-lot")) if re.match(r"^\d+(\.\d+)?$", str(x))]
     offertes = [int(x) for x in lijst(n.get("received-submissions-type-val")) if str(x).isdigit()]
+    percelen = alle_percelen(n.get("description-lot"))[1:]
     return record(
+        percelen=" \n ".join(p[:1500] for p in percelen)[:12000],
         id="ted:" + pub, bron="TED", land=(lijst(n.get("buyer-country")) or [""])[0],
         titel=ted_titel(kies_taal(n.get("notice-title"))), beschrijving=kies_taal(n.get("description-lot"))[:1500],
         koper=kies_taal(n.get("buyer-name")), gepubliceerd=datum(n.get("publication-date")),
@@ -239,6 +248,10 @@ def haal_ted(cfg, van, tot):
     landen = " ".join(cfg["landen"])
     q = "publication-date>=%s AND publication-date<=%s AND buyer-country IN (%s)" % (
         van.strftime("%Y%m%d"), tot.strftime("%Y%m%d"), landen)
+    # TED geeft per zoekvraag maximaal 15.000 resultaten: lange periodes in stukken ophalen
+    if (tot - van).days > 14:
+        knip = van + dt.timedelta(days=14)
+        return haal_ted(cfg, van, knip) + haal_ted(cfg, knip + dt.timedelta(days=1), tot)
     uit, pagina, limiet = [], 1, 250
     while True:
         body = {"query": q, "fields": TED_VELDEN, "limit": limiet, "page": pagina, "paginationMode": "PAGE_NUMBER"}
@@ -657,7 +670,7 @@ class Matcher:
         p = self.p
         if p.get("soort") and r["soort"] not in p["soort"]:
             return None
-        ruw = "%s \n %s" % (r["titel"], r["beschrijving"])
+        ruw = re.sub(r"\s+", " ", "%s \n %s" % (r["titel"], r["beschrijving"]))
         gv = vouw(ruw)
         if self._zoek(self.uit, ruw, gv):
             return None
@@ -675,6 +688,10 @@ class Matcher:
                 if c.startswith(x):
                     return "CPV " + c
         term = self._zoek(self.kw, ruw, gv)
+        if not term and p.get("luik") == "documenten" and r.get("percelen"):
+            # drukwerk en post zitten vaak in een apart perceel van een grotere opdracht
+            ruw = re.sub(r"\s+", " ", r["percelen"])
+            term = self._zoek(self.kw, ruw, vouw(ruw))
         if term:
             return "trefwoord '%s'" % term
         return None
@@ -703,6 +720,26 @@ def meta(db, k, v=None):
 # ---------------------------------------------------------------- output
 
 
+def voeg_heruitgaven_samen(items):
+    """Een heruitgave van een oproep (zelfde titel en koper, vaak met een latere deadline) wordt als
+    dubbel gemarkeerd en door het dashboard verborgen. Zorg dat precies één oproep per groep zichtbaar
+    blijft, met de recentste deadline, zodat lopende opdrachten niet als verstreken verdwijnen."""
+    per_id = {r["id"]: r for r in items}
+    for r in sorted(items, key=lambda x: (x["gepubliceerd"] or "", x["eerst_gezien"])):
+        eerste = r.get("dubbel_van")
+        if not eerste or r["soort"] != "oproep":
+            continue
+        o = per_id.get(eerste)
+        if o is None or o["soort"] != "oproep":
+            # origineel te oud voor het dashboard, of een gunningsbericht: toon de oproep zelf
+            del r["dubbel_van"]
+            per_id[eerste] = r
+        elif (r["deadline"] or "") > (o["deadline"] or "") and o["deadline"]:
+            for k in ("deadline", "gepubliceerd", "url", "bron"):
+                o[k] = r[k]
+    return sorted(items, key=lambda x: x["gepubliceerd"] or "", reverse=True)
+
+
 def schrijf_output(db, cfg, run_info):
     os.makedirs(OUT_DIR, exist_ok=True)
     grens = (dt.date.today() - dt.timedelta(days=cfg.get("dashboard_dagen_bewaren", 60))).isoformat()
@@ -713,7 +750,9 @@ def schrijf_output(db, cfg, run_info):
         r = json.loads(js)
         r["eerst_gezien"] = eg
         r["profielen"] = json.loads(prof)
+        r.pop("percelen", None)
         items.append(r)
+    items = voeg_heruitgaven_samen(items)
     data = {
         "gegenereerd": dt.datetime.now().isoformat(timespec="seconds"),
         "run": run_info,
@@ -817,6 +856,8 @@ def main():
         herbereken(db, cfg)
         return 0
     bekend = set(x[0] for x in db.execute("SELECT id FROM notices"))
+    # eerder bekeken zonder treffer: bij --dagen opnieuw toetsen, zodat nieuwe trefwoorden ook terugwerkend gelden
+    hertoets = set(x[0] for x in db.execute("SELECT id FROM notices WHERE profielen = ''")) if args.dagen else set()
     bronnen = {
         "ted": lambda: haal_ted(cfg, van, vandaag),
         "tenderned": lambda: haal_tenderned(cfg, van, vandaag, bekend),
@@ -846,8 +887,9 @@ def main():
                 reden = m.match(r)
                 if reden:
                     treffers[m.p["id"]] = reden
-            if r["id"] in bekend:
+            if r["id"] in bekend and not (r["id"] in hertoets and treffers):
                 continue  # al verwerkt in een eerdere run
+            hertoets.discard(r["id"])
             if r["niet_gegund"]:
                 # In welke van je sectoren valt deze niet-gegunde opdracht?
                 r["sectoren"] = [m.p["id"] for m in matchers if not m.p.get("regel")
@@ -861,7 +903,7 @@ def main():
                     nieuwe_items += 1
                     for pid in treffers:
                         nieuw_per_profiel[pid] = nieuw_per_profiel.get(pid, 0) + 1
-            db.execute("INSERT INTO notices VALUES(?,?,?,?,?,?)",
+            db.execute("INSERT OR REPLACE INTO notices VALUES(?,?,?,?,?,?)",
                        (r["id"], r["bron"], r["gepubliceerd"], nu,
                         json.dumps(treffers, ensure_ascii=False) if treffers else "",
                         json.dumps(r, ensure_ascii=False) if treffers else "{}"))
