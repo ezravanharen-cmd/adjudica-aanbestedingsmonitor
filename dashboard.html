@@ -101,7 +101,35 @@ ol.list{list-style:none;margin:0;padding:0;background:var(--paper);border:1px so
 .more{display:flex;justify-content:center}
 .more button{font:inherit;font-weight:600;padding:9px 18px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
 .note{font-size:12.5px;color:var(--muted);border-left:3px solid var(--warn);padding:6px 10px;background:var(--warn-soft)}
+.meld{display:grid;gap:16px}
+.meld h2{font-family:var(--f-display);font-size:24px;letter-spacing:-.02em;line-height:1.1;margin:0}
+.meld h3{font-size:16px;margin:0}
+.meld p{margin:0;max-width:75ch;color:var(--muted)}
+.mkop{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px}
+.mkop>div{display:grid;gap:6px;min-width:0}
+.hoofdknop,.zijknop{font:inherit;font-weight:600;min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+.hoofdknop{background:var(--accent);border-color:var(--accent);color:var(--paper)}
+.hoofdknop:disabled{opacity:.6;cursor:default}
+.zijknop.weg{color:var(--crit)}
+.mform{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:18px;display:grid;gap:18px}
+.mvelden{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px}
+.mvelden label{display:grid;gap:5px;font-weight:600;font-size:14px;min-width:0}
+.mvelden input,.mvelden select{font:inherit;font-size:16px;font-weight:400;width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.mform fieldset{border:0;margin:0;padding:0;min-width:0;display:grid;gap:10px}
+.mform legend{font-weight:600;font-size:14px;padding:0;margin-bottom:8px}
+.mgroepen{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:16px 24px}
+.mgroep{display:grid;gap:2px;align-content:start}
+.mgroep .onder{padding-left:26px}
+.vink{display:flex;gap:9px;align-items:center;min-height:36px;font-size:14.5px;cursor:pointer}
+.vink input{width:17px;height:17px;flex:none;accent-color:var(--accent)}
+.vink.kop{font-weight:600}
+.mrij{display:flex;flex-wrap:wrap;gap:4px 20px}
+.mknoppen{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.mfout{color:var(--crit)!important;font-weight:600}
+.mlijst .item{grid-template-columns:minmax(0,1fr) auto}
+.mlijst .uit .body{opacity:.6}
 @media (max-width:720px){
+  .mlijst .item{grid-template-columns:minmax(0,1fr)}
   .menubar{position:relative}
   .dd{position:static}
   .dd-menu{left:0;right:0;min-width:0;max-width:none}
@@ -129,7 +157,7 @@ ol.list{list-style:none;margin:0;padding:0;background:var(--paper);border:1px so
   <div class="note" id="note" hidden></div>
   <nav class="menubar" id="menubar"></nav>
   <p class="cu-intro" id="cuIntro" hidden></p>
-  <div class="filters">
+  <div class="filters" id="filters1">
     <input type="search" id="q" data-i18n-ph="zoek">
     <div class="chips" id="landen"></div>
     <select id="sort">
@@ -145,6 +173,13 @@ ol.list{list-style:none;margin:0;padding:0;background:var(--paper);border:1px so
   </div>
   <div class="summary" id="summary"></div>
   <ol class="list" id="list"></ol>
+  <section class="meld" id="meld" hidden>
+    <div class="mkop"><div><h2 data-i18n="meldTitel"></h2><p data-i18n="meldIntro"></p></div>
+      <button type="button" class="hoofdknop" id="meldNieuw" data-i18n="meldToevoegen"></button></div>
+    <p class="mfout" id="meldFout" role="alert" hidden></p>
+    <form class="mform" id="meldForm" novalidate hidden></form>
+    <ol class="list mlijst" id="meldLijst"></ol>
+  </section>
   <div class="more" id="more" hidden><button type="button" id="moreBtn" data-i18n="meer"></button></div>
 </div>
 
@@ -172,7 +207,16 @@ const T = {
       eenmalige_levering:"Eenmalige levering", niet_gegund:"Niet gegund"},
     reden:{"no-rece":"Geen offertes of aanvragen ontvangen","all-rej":"Alle offertes/aanvragen afgewezen","chan-need":"Gewijzigde behoefte van de aanbesteder",
       "ins-funds":"Onvoldoende middelen","one-admis":"Slechts één aanvaardbare offerte"}, deels:" (enkele percelen)",
-    waarom:{cpv:"CPV", trefwoord:"trefwoord", levering:"levering zonder raamovereenkomst"}},
+    waarom:{cpv:"CPV", trefwoord:"trefwoord", levering:"levering zonder raamovereenkomst"},
+    meldKnop:"Mailmeldingen", meldTitel:"Mailmeldingen", meldToevoegen:"Ontvanger toevoegen",
+    meldIntro:"Elke ontvanger krijgt op werkdagen na de ochtendrun één mail met de nieuwe publicaties voor de gekozen categorieën en landen.",
+    meldNaam:"Naam", meldMail:"E-mailadres", meldTaal:"Taal van de mail", meldCat:"Categorieën", meldLand:"Landen",
+    meldLeeg:"Ook mailen als er niets nieuws is", meldActief:"Meldingen actief", meldOpslaan:"Opslaan", meldAnnuleer:"Annuleren",
+    meldWijzig:"Wijzigen", meldWeg:"Verwijderen", meldZeker:"Zeker verwijderen?", meldPauze:"Gepauzeerd",
+    meldGeen:"Nog geen ontvangers. Voeg iemand toe om de dagelijkse mail in te stellen.", meldLaden:"Ontvangers laden…",
+    fMail:"Vul een geldig e-mailadres in.", fDubbel:"Dit e-mailadres staat al in de lijst.", fCat:"Kies minstens één categorie.", fLand:"Kies minstens één land.",
+    fOpslaan:"Opslaan is niet gelukt. Probeer het opnieuw.", fLezen:"De ontvangers konden niet geladen worden. Herlaad de pagina.",
+    landnaam:{BEL:"België",NLD:"Nederland",LUX:"Luxemburg",FRA:"Frankrijk"}},
   fr:{titel:"Veille des marchés publics", zoek:"Rechercher dans l'objet, l'acheteur, le CPV…", sortPub:"Publication la plus récente", sortDeadline:"Date limite la plus proche",
     sortWaarde:"Valeur estimée la plus élevée", alleenNieuw:"Nouveaux uniquement", open:"Date limite non dépassée", favorieten:"Favoris", favoriet:"Favori", categorieen:"Catégories", comingUp:"À venir",
     cuIntro:n=>`Contrats en cours arrivant à échéance dans les ${n} prochains mois (reconductions possibles comprises), ainsi que les avis de préinformation. Source : avis d'attribution et de marché publiés sur TED.`,
@@ -194,7 +238,16 @@ const T = {
       eenmalige_levering:"Fourniture ponctuelle", niet_gegund:"Non attribué"},
     reden:{"no-rece":"Aucune offre ni demande reçue","all-rej":"Toutes les offres/demandes rejetées","chan-need":"Changement des besoins de l'acheteur",
       "ins-funds":"Fonds insuffisants","one-admis":"Une seule offre recevable"}, deels:" (certains lots)",
-    waarom:{cpv:"CPV", trefwoord:"mot-clé", levering:"fourniture hors accord-cadre"}}
+    waarom:{cpv:"CPV", trefwoord:"mot-clé", levering:"fourniture hors accord-cadre"},
+    meldKnop:"Alertes e-mail", meldTitel:"Alertes e-mail", meldToevoegen:"Ajouter un destinataire",
+    meldIntro:"Les jours ouvrables, après la mise à jour du matin, chaque destinataire reçoit un e-mail avec les nouveaux avis pour les catégories et pays choisis.",
+    meldNaam:"Nom", meldMail:"Adresse e-mail", meldTaal:"Langue de l'e-mail", meldCat:"Catégories", meldLand:"Pays",
+    meldLeeg:"Envoyer aussi un e-mail s'il n'y a rien de nouveau", meldActief:"Alertes actives", meldOpslaan:"Enregistrer", meldAnnuleer:"Annuler",
+    meldWijzig:"Modifier", meldWeg:"Supprimer", meldZeker:"Confirmer la suppression ?", meldPauze:"En pause",
+    meldGeen:"Aucun destinataire. Ajoutez une personne pour configurer l'e-mail quotidien.", meldLaden:"Chargement des destinataires…",
+    fMail:"Saisissez une adresse e-mail valide.", fDubbel:"Cette adresse figure déjà dans la liste.", fCat:"Choisissez au moins une catégorie.", fLand:"Choisissez au moins un pays.",
+    fOpslaan:"L'enregistrement a échoué. Réessayez.", fLezen:"Impossible de charger les destinataires. Rechargez la page.",
+    landnaam:{BEL:"Belgique",NLD:"Pays-Bas",LUX:"Luxembourg",FRA:"France"}}
 };
 const LANDEN = {BEL:"BE",NLD:"NL",LUX:"LU",FRA:"FR"};
 const store = {
@@ -314,7 +367,7 @@ function vandaagIso(){ const y=vandaag.getFullYear(), m=String(vandaag.getMonth(
 let openMenu = null;
 function sluitMenus(){ openMenu=null; document.querySelectorAll(".dd-menu").forEach(m=>m.hidden=true);
   document.querySelectorAll(".dd > .mb-knop").forEach(b=>b.setAttribute("aria-expanded","false")); }
-function kies(luik){ state.luik=luik; state.profiel.clear(); state.toon=60; store.set("luik",luik);
+function kies(luik){ state.meld=false; state.luik=luik; state.profiel.clear(); state.toon=60; store.set("luik",luik);
   document.getElementById("open").checked = luik!=="niet_gegund" && luik!=="favorieten"; sluitMenus(); render(); }
 
 function renderTabs(){
@@ -324,8 +377,8 @@ function renderTabs(){
     const n = items.filter(isNieuw).length;
     return {luik:l.id, naam:luikNaam(l), count:n?("+"+n):items.length, nieuw:n};
   });
-  const huidigCat = catItems.find(c=>c.luik===state.luik);
-  const cu = cuLijsten(), huidigCU = cuHuidig();
+  const huidigCat = state.meld ? null : catItems.find(c=>c.luik===state.luik);
+  const cu = cuLijsten(), huidigCU = state.meld ? null : cuHuidig();
   const dd = (key, label, huidig, opties) => `<div class="dd">
       <button type="button" class="mb-knop" data-menu="${key}" aria-haspopup="true" aria-expanded="${openMenu===key}" aria-current="${!!huidig}">
         ${esc(label)}${huidig?`<span class="sub">· ${esc(huidig.naam)}</span>`:""}<span class="pijl" aria-hidden="true">▼</span></button>
@@ -334,9 +387,11 @@ function renderTabs(){
           <span>${esc(o.naam)}${o.sub?`<small>${esc(o.sub)}</small>`:""}</span><span class="count ${o.nieuw?"n":""}">${o.count}</span></button>`).join("")}
       </div></div>`;
   nav.innerHTML =
-    `<button type="button" class="mb-knop" data-luik="favorieten" aria-current="${state.luik==="favorieten"}">★ ${esc(t("favorieten"))} <span class="count">${favLijst().length}</span></button>`
+    `<button type="button" class="mb-knop" data-luik="favorieten" aria-current="${!state.meld && state.luik==="favorieten"}">★ ${esc(t("favorieten"))} <span class="count">${favLijst().length}</span></button>`
     + dd("cat", t("categorieen"), huidigCat, catItems)
-    + (cu.length ? dd("cu", t("comingUp"), huidigCU && {naam:huidigCU.naam}, cu.map(l=>({luik:"cu:"+l.id,naam:l.naam,sub:t("cuSub")(l.maanden||12),count:l.items.length}))) : "");
+    + (cu.length ? dd("cu", t("comingUp"), huidigCU && {naam:huidigCU.naam}, cu.map(l=>({luik:"cu:"+l.id,naam:l.naam,sub:t("cuSub")(l.maanden||12),count:l.items.length}))) : "")
+    + (meldCol ? `<button type="button" class="mb-knop" id="meldTab" aria-current="${!!state.meld}">${esc(t("meldKnop"))}</button>` : "");
+  const mt=document.getElementById("meldTab"); if(mt) mt.onclick=()=>{ state.meld=true; sluitMenus(); render(); };
   nav.querySelectorAll("[data-luik]").forEach(b=>b.onclick=()=>kies(b.dataset.luik));
   nav.querySelectorAll("[data-menu]").forEach(b=>b.onclick=e=>{e.stopPropagation(); const k=b.dataset.menu;
     const was=openMenu===k; sluitMenus(); if(!was){ openMenu=k; nav.querySelector(`[data-for="${k}"]`).hidden=false; b.setAttribute("aria-expanded","true");
@@ -460,6 +515,81 @@ function render(){
   list.innerHTML = r.length ? html : `<li class="empty">${state.luik==="favorieten"?t("favLeeg"):cu?t("cuLeeg"):t("leeg")}</li>`;
   document.getElementById("summary").textContent = t("publicaties")(r.length)+(r.length>state.toon?` · ${t("getoond")(state.toon)}`:"");
   document.getElementById("more").hidden = r.length<=state.toon;
+  document.getElementById("meld").hidden = !state.meld;
+  if (state.meld) { for (const id of ["filters1","filters2","list","more","cuIntro"]) document.getElementById(id).hidden=true;
+    document.getElementById("summary").textContent=""; renderMeld(); }
+  else { document.getElementById("filters1").hidden=false; list.hidden=false; }
+}
+
+/* Mailmeldingen: ontvangers staan in de database onder "meldingen", enkel leesbaar en wijzigbaar voor
+   beheerders van het dashboard. De dagelijkse taak leest ze en laat GitHub Actions de mails versturen. */
+let meldCol=null, meldRijen=null, meldId=null, meldWis=null, meldFormTaal=null;
+const $m = id => document.getElementById(id);
+const meldFout = k => { $m("meldFout").hidden=!k; $m("meldFout").textContent = k ? t(k) : ""; };
+async function startMeld(){
+  try{
+    if (!window.claude || !window.claude.use) return;
+    const [db,user] = await Promise.all([window.claude.use("db"), window.claude.use("user")]);
+    if (!db || !user || !(await user.canEdit())) return;
+    meldCol = db.collection("meldingen");
+    meldCol.onSnapshot(s=>{ meldRijen=s.docs.map(d=>({id:d.id,...d.data()})); if(state.meld) renderMeld(); }, ()=>meldFout("fLezen"));
+    render();
+  }catch(e){ console.warn(e); }
+}
+function meldLees(){
+  const f=$m("meldForm"), aan=n=>[...f.querySelectorAll(`input[name=${n}]:checked`)].map(x=>x.value);
+  return {naam:$m("mNaam").value.trim(), email:$m("mMail").value.trim().toLowerCase(), taal:$m("mTaal").value,
+    profielen:aan("mProf"), landen:aan("mLand"), leeg_ook:$m("mLeeg").checked, actief:$m("mActief").checked};
+}
+function meldBouw(v){
+  const f=$m("meldForm"), vink=(naam,w,label,aan,kl="")=>`<label class="vink ${kl}"><input type="checkbox" name="${naam}" value="${esc(w)}" ${aan?"checked":""}> <span>${esc(label)}</span></label>`;
+  const groepen = DATA.luiken.map(l=>{
+    const ps=DATA.profielen.filter(p=>p.luik===l.id);
+    if (ps.length===1) return `<div class="mgroep">${vink("mProf",ps[0].id,luikNaam(l),v.profielen.includes(ps[0].id),"kop")}</div>`;
+    return `<div class="mgroep">${vink("mLuik",l.id,luikNaam(l),false,"kop")}<div class="onder">${ps.map(p=>vink("mProf",p.id,profielNaam(p.id),v.profielen.includes(p.id))).join("")}</div></div>`;
+  }).join("");
+  f.innerHTML=`<h3>${esc(t(meldId?"meldWijzig":"meldToevoegen"))}</h3>
+    <div class="mvelden"><label>${esc(t("meldNaam"))}<input id="mNaam" autocomplete="off" maxlength="80" value="${esc(v.naam)}"></label>
+      <label>${esc(t("meldMail"))}<input id="mMail" type="email" autocomplete="off" maxlength="200" value="${esc(v.email)}"></label>
+      <label>${esc(t("meldTaal"))}<select id="mTaal"><option value="nl">Nederlands</option><option value="fr" ${v.taal==="fr"?"selected":""}>Français</option></select></label></div>
+    <fieldset><legend>${esc(t("meldCat"))}</legend><div class="mgroepen">${groepen}</div></fieldset>
+    <fieldset><legend>${esc(t("meldLand"))}</legend><div class="mrij">${Object.keys(LANDEN).map(k=>vink("mLand",k,t("landnaam")[k],v.landen.includes(k))).join("")}</div></fieldset>
+    <div class="mrij"><label class="vink"><input type="checkbox" id="mLeeg" ${v.leeg_ook?"checked":""}> <span>${esc(t("meldLeeg"))}</span></label>
+      <label class="vink"><input type="checkbox" id="mActief" ${v.actief?"checked":""}> <span>${esc(t("meldActief"))}</span></label></div>
+    <div class="mknoppen"><button class="hoofdknop" id="mOpslaan">${esc(t("meldOpslaan"))}</button><button type="button" class="zijknop" id="mAnnuleer">${esc(t("meldAnnuleer"))}</button></div>`;
+  const sync=()=>f.querySelectorAll("input[name=mLuik]").forEach(k=>{ const o=[...k.closest(".mgroep").querySelectorAll("input[name=mProf]")], n=o.filter(x=>x.checked).length;
+    k.checked=n===o.length; k.indeterminate=n>0&&n<o.length; });
+  f.onchange=e=>{ if(e.target.name==="mLuik") e.target.closest(".mgroep").querySelectorAll("input[name=mProf]").forEach(x=>x.checked=e.target.checked); sync(); };
+  $m("mAnnuleer").onclick=meldSluit; sync(); meldFormTaal=state.taal; f.hidden=false; $m("meldNieuw").hidden=true;
+}
+function meldSluit(){ $m("meldForm").hidden=true; $m("meldNieuw").hidden=false; meldId=null; meldFout(); }
+function meldOpen(v,id){ meldId=id||null; meldWis=null; meldFout(); meldBouw(v); renderMeld(); $m("mNaam").focus(); $m("meldForm").scrollIntoView({block:"nearest"}); }
+$m("meldNieuw").onclick=()=>meldOpen({naam:"",email:"",taal:state.taal,profielen:[],landen:Object.keys(LANDEN),leeg_ook:true,actief:true});
+$m("meldForm").onsubmit=async e=>{
+  e.preventDefault(); const v=meldLees();
+  const fout = !/^[^\s@<>,;"]+@[^\s@<>,;"]+\.[^\s@<>,;".]{2,}$/.test(v.email) ? "fMail" : (meldRijen||[]).some(x=>x.email===v.email&&x.id!==meldId) ? "fDubbel"
+    : !v.profielen.length ? "fCat" : !v.landen.length ? "fLand" : null;
+  meldFout(fout); if(fout) return;
+  $m("mOpslaan").disabled=true;
+  try{ await (meldId ? meldCol.doc(meldId) : meldCol.doc()).set(v); meldSluit(); }
+  catch(err){ console.warn(err); meldFout("fOpslaan"); $m("mOpslaan").disabled=false; }
+};
+$m("meldLijst").onclick=async e=>{
+  const b=e.target.closest("button[data-m]"); if(!b) return; const id=b.closest("li").dataset.id, x=meldRijen.find(y=>y.id===id); if(!x) return;
+  if (b.dataset.m==="wijzig") return meldOpen({naam:"",email:"",taal:"nl",leeg_ook:true,actief:true,...x,profielen:x.profielen||[],landen:x.landen||[]},id);
+  if (meldWis!==id){ meldWis=id; return renderMeld(); }
+  meldWis=null; if(meldId===id) meldSluit();
+  try{ await meldCol.doc(id).delete(); }catch(err){ console.warn(err); meldFout("fOpslaan"); }
+};
+function renderMeld(){
+  if (!$m("meldForm").hidden && meldFormTaal!==state.taal) { meldFout(); meldBouw(meldLees()); }
+  const tag=x=>`<span class="tag">${esc(x)}</span>`;
+  $m("meldLijst").innerHTML = !meldRijen ? `<li class="empty">${esc(t("meldLaden"))}</li>` : !meldRijen.length ? `<li class="empty">${esc(t("meldGeen"))}</li>`
+    : meldRijen.slice().sort((a,b)=>String(a.naam||a.email).localeCompare(String(b.naam||b.email))).map(x=>`<li class="item ${x.actief===false?"uit":""}" data-id="${esc(x.id)}">
+      <div class="body"><span class="title">${esc(x.naam||x.email)}</span><div class="buyer">${esc(x.naam?x.email+" · ":"")}${x.taal==="fr"?"Français":"Nederlands"}</div>
+        <div class="tags">${(x.profielen||[]).map(p=>tag(profielNaam(p))).join("")}</div><div class="tags">${(x.landen||[]).map(l=>tag(t("landnaam")[l]||l)).join("")}</div></div>
+      <div class="mknoppen">${x.actief===false?`<span class="pill warn">${esc(t("meldPauze"))}</span>`:""}<button type="button" class="zijknop" data-m="wijzig">${esc(t("meldWijzig"))}</button>
+        <button type="button" class="zijknop weg" data-m="weg">${esc(t(meldWis===x.id?"meldZeker":"meldWeg"))}</button></div></li>`).join("");
 }
 
 document.getElementById("list").addEventListener("click",e=>{
@@ -475,7 +605,7 @@ vertaalStatisch();
 laad().then(d=>{DATA=d; DATA.coming_up=DATA.coming_up||[]; if(state.luik!=="favorieten" && !DATA.luiken.some(l=>l.id===state.luik) && !DATA.coming_up.some(l=>"cu:"+l.id===state.luik)) state.luik=DATA.luiken[0].id;
   // favorieten van vóór de database: vul met de volledige gegevens
   for (const id of Object.keys(state.fav)) if(!state.fav[id]){ const it=alleItems().find(x=>x.id===id); if(it) state.fav[id]=slimItem(it); else delete state.fav[id]; }
-  document.getElementById("open").checked = state.luik!=="niet_gegund" && state.luik!=="favorieten"; render(); startFavDb();});
+  document.getElementById("open").checked = state.luik!=="niet_gegund" && state.luik!=="favorieten"; render(); startFavDb(); startMeld();});
 
 /* Verouderde gegevens vermijden: herladen als de pagina uit de cache van de browser terugkomt
    of na een tijd weer zichtbaar wordt (bv. via een bladwijzer of een open tabblad). */

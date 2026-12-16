@@ -1,0 +1,40 @@
+name: Mailmeldingen
+
+# Gestart door de geplande taak, na het bijwerken van het dashboard.
+on:
+  workflow_dispatch:
+    inputs:
+      ontvangers:
+        description: "Ontvangers (JSON uit de database van het dashboard)"
+        required: true
+      sinds:
+        description: "Enkel publicaties eerst gezien na dit tijdstip (leeg = laatste run)"
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: meldingen
+  cancel-in-progress: false
+
+jobs:
+  mail:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      TZ: Europe/Brussels
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Mails versturen
+        # ontvangers worden uit het event gelezen, zodat adressen niet in het logboek komen
+        env:
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          MAIL_VAN: ${{ secrets.MAIL_VAN }}
+        run: python meldingen.py
