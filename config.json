@@ -10,7 +10,8 @@
     "ted": true,
     "tenderned": true,
     "boamp": true,
-    "pmp_lu": true
+    "pmp_lu": true,
+    "eprocurement": false
   },
   "eerste_run_dagen_terug": 7,
   "dashboard_dagen_bewaren": 60,

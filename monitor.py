@@ -11,6 +11,7 @@ Alleen Python-standaardbibliotheek (3.9+). Gebruik:
     python3 monitor.py --alleen ted    # één bron testen
 """
 import argparse
+import base64
 import datetime as dt
 import html
 import json
@@ -25,6 +26,7 @@ import unicodedata
 import urllib.error
 import urllib.parse
 import urllib.request
+import uuid
 
 BASIS = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.path.join(BASIS, "data")
@@ -442,6 +444,82 @@ def haal_pmp_lu(cfg, van, tot):
     grens = (van - dt.timedelta(days=3)).isoformat()
     uit = [r for r in uit if not r["gepubliceerd"] or r["gepubliceerd"] >= grens]
     log.info("pmp.lu: %d recente consultaties via %d zoektermen", len(uit), len(termen))
+    return uit
+
+
+# ---------------------------------------------------------------- bron: e-Procurement (BE, publicprocurement.be)
+# Niet-officiële weg: dezelfde openbare zoekfunctie als de website, met de anonieme bezoekerscode van de site.
+# Staat uit tot config.json › bronnen › eprocurement = true.
+
+EPROC = "https://www.publicprocurement.be"
+EPROC_SOORT = {"E1": "vooraankondiging", "E2": "vooraankondiging", "E3": "oproep", "E4": "resultaat"}
+EPROC_AARD = {"SUPPLIES": "supplies", "SERVICES": "services", "WORKS": "works"}
+
+
+def eproc_soort(code):
+    code = str(code or "").upper()
+    if code in EPROC_SOORT:
+        return EPROC_SOORT[code]
+    m = re.match(r"\d+", code)
+    n = int(m.group(0)) if m else 0
+    if 1 <= n <= 9:
+        return "vooraankondiging"
+    if 10 <= n <= 24:
+        return "oproep"
+    if 25 <= n <= 40:
+        return "resultaat"
+    return "overig"
+
+
+def eproc_tekst(v, voorkeur=("NL", "FR", "EN", "DE")):
+    per = {x.get("language"): x.get("text") for x in lijst(v) if x.get("text")}
+    return next((per[t] for t in voorkeur if t in per), "") or next(iter(per.values()), "")
+
+
+def eproc_naar_record(p):
+    d = p.get("dossier") or {}
+    percelen = []
+    for x in lijst(p.get("lots")):
+        percelen.append((eproc_tekst(x.get("titles")) + ". " + eproc_tekst(x.get("descriptions")))[:1500])
+    cpv = [c.get("code") for c in lijst(p.get("cpvMainCode")) + lijst(p.get("cpvAdditionalCodes")) if c]
+    nat = lijst(p.get("natures"))
+    return record(
+        id="eproc:" + str((lijst(p.get("noticeIds")) or [p.get("publicationWorkspaceId")])[0]),
+        bron="e-Procurement", land="BEL", titel=eproc_tekst(d.get("titles")),
+        beschrijving=eproc_tekst(d.get("descriptions"))[:1500], percelen=" \n ".join(percelen)[:12000],
+        koper=eproc_tekst((p.get("organisation") or {}).get("organisationNames")),
+        gepubliceerd=datum(p.get("publicationDate")), deadline=datum(p.get("vaultSubmissionDeadline")),
+        cpv=cpv, aard=EPROC_AARD.get(nat[0], "") if nat else "", soort=eproc_soort(p.get("noticeSubType")),
+        raamovereenkomst=bool(FRAMEWORK_RE.search(json.dumps([d, p.get("lots")], ensure_ascii=False))),
+        url="%s/publication-workspaces/%s/general" % (EPROC, p.get("publicationWorkspaceId")),
+    )
+
+
+def haal_eproc(cfg, van, tot):
+    conf = http(EPROC + "/env.config.js").decode("utf-8", "replace")
+    waarde = lambda k: re.search(k + r":\s*'([^']*)'", conf).group(1)
+    code = base64.b64encode(("%s:%s" % (waarde("VITE_AUTH_CLIENTID"), waarde("VITE_AUTH_CLIENTSECRET"))).encode()).decode()
+    token = json.loads(http("%s/realms/%s/protocol/openid-connect/token" % (waarde("VITE_AUTH_URL"), waarde("VITE_AUTH_REALM")),
+                            b"grant_type=client_credentials&scope=openid",
+                            {"Authorization": "Basic " + code, "Content-Type": "application/x-www-form-urlencoded"}))["access_token"]
+    uit, gezien, pagina = [], set(), 1
+    while pagina <= 80:  # nieuwste eerst; stoppen zodra de periode voorbij is
+        j = http_json(EPROC + "/api/sea/search/publications",
+                      {"includeOrganisationChildren": True, "page": pagina, "pageSize": 100},
+                      {"Authorization": "Bearer " + token, "BelGov-Trace-Id": str(uuid.uuid4()), "Accept-Language": "nl"})
+        pubs = j.get("publications") or []
+        for p in pubs:
+            r = eproc_naar_record(p)
+            # Europese berichten komen al via TED
+            if p.get("tedPublished") or r["id"] in gezien or not van.isoformat() <= r["gepubliceerd"] <= tot.isoformat():
+                continue
+            gezien.add(r["id"])
+            uit.append(r)
+        if not pubs or max(datum(p.get("publicationDate")) for p in pubs) < van.isoformat():
+            break
+        pagina += 1
+        time.sleep(1.5)
+    log.info("e-Procurement: %d Belgische publicaties buiten TED (%d pagina's)", len(uit), pagina)
     return uit
 
 
@@ -863,6 +941,7 @@ def main():
         "tenderned": lambda: haal_tenderned(cfg, van, vandaag, bekend),
         "boamp": lambda: haal_boamp(cfg, van, vandaag),
         "pmp_lu": lambda: haal_pmp_lu(cfg, van, vandaag),
+        "eprocurement": lambda: haal_eproc(cfg, van, vandaag),
     }
     matchers = [Matcher(p) for p in cfg["profielen"]]
     nu = dt.datetime.now().isoformat(timespec="seconds")
