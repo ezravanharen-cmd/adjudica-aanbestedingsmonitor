@@ -1,0 +1,126 @@
+ROBOTS 200 text/html <!doctype html>
+<html lang="en" translate="no">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+
+    <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon" />
+    <link rel="icon" href="/favicon.ico" type="image/x-icon" />
+    <title>BOSA - eProcurement</title>
+    <script src="/env.config.js"></script>
+    <script type="module" crossorigin src="/assets/public-DwhR2obY.js"></script>
+    <link rel="modulepreload" crossorigin href="/assets/uppy-yk0N71as.js">
+    <link rel="modulepreload" crossorigin href="/assets/ConfigHelper-nxYNKrGN.js">
+    <link rel="modulepreload" crossorigin href="/assets/vue-runtime-CMhRj5xi.js">
+    <link rel="modulepreload" crossorigin href="/assets/700-D5CoB4L2.js">
+    <link rel="modulepreload" crossorigin href="/assets/Forum-Dl7oyEY6.js">
+    <link rel="modulepreload" crossorigin href="/assets/classes-CRnAXjBS.js">
+    <link rel="modulepreload" crossorigin href="/assets/FormTypeHelper-BoW4yafP.js">
+    <link rel="modulepreload" crossorigin href="/assets/bda-DgXc-n7I.js">
+    <link rel="stylesheet" crossorigin href="/assets/700-BNBcYjDV.css">
+    <link rel="stylesheet" crossorigin href="/assets/public-tn0RQdqM.css">
+  <script src="/env.config.js"></script></head>
+
+  <body>
+    <noscript>
+      <strong
+        >We're sorry but BOSA - eProcurement doesn't work properly without JavaScript enabled.
+        Please enable
+INDEX 200 <!doctype html>
+<html lang="en" translate="no">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+
+    <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon" />
+    <link rel="icon" href="/favicon.ico" type="image/x-icon" />
+    <title>BOSA - eProcurement</title>
+    <script src="/env.config.js"></script>
+    <script type="module" crossorigin src="/assets/public-DwhR2obY.js"></script>
+    <link rel="modulepreload" crossorigin href="/assets/uppy-yk0N71as.js">
+    <link rel="modulepreload" crossorigin href="/assets/ConfigHelper-nxYNKrGN.js">
+    <link rel="modulepreload" crossorigin href="/assets/vue-runtime-CMhRj5xi.js">
+    <link rel="modulepreload" crossorigin href="/assets/700-D5CoB4L2.js">
+    <link rel="modulepreload" crossorigin href="/assets/Forum-Dl7oyEY6.js">
+    <link rel="modulepreload" crossorigin href="/assets/classes-CRnAXjBS.js">
+    <link rel="modulepreload" crossorigin href="/assets/FormTypeHelper-BoW4yafP.js">
+    <link rel="modulepreload" crossorigin href="/assets/bda-DgXc-n7I.js">
+    <link rel="stylesheet" crossorigin href="/assets/700-BNBcYjDV.css">
+    <link rel="stylesheet" crossorigin href="/assets/public-tn0RQdqM.css">
+  <script src="/env.config.js"></script></head>
+
+  <body>
+    <noscript>
+      <strong
+        >We're sorry but BOSA - eProcurement doesn't work properly without JavaScript enabled.
+        Please enable it to continue.</strong
+      >
+    </noscript>
+    <div id="app"></div>
+  </body>
+</html>
+
+
+## https://www.publicprocurement.be/env.config.js 200 1648
+document.envConfig = {
+  VITE_BASE_PATH: '/',
+  VITE_PUBLIC_PORTAL_URL: 'https://www.publicprocurement.be/',
+  VITE_BUYER_PORTAL_URL: 'https://www.publicprocurement.be/buyer/',
+  VITE_SUPPLIER_PORTAL_URL: 'https://www.publicprocurement.be/supplier/',
+  VITE_ADMIN_PORTAL_URL: 'https://www.publicprocurement.be/admin/',
+  VITE_DOSSIER_API_ENDPOINT: 'https://www.publicprocurement.be/api/dos/',
+  VITE_INTEGRATION_API_ENDPOINT: 'https://www.publicprocurement.be/api/int/',
+  VITE_LOCATION_API_ENDPOINT: 'https://www.publicprocurement.be/api/loc/',
+  VITE_SEARCH_API_ENDPOINT: 'https://www.publicprocurement.be/api/sea/',
+  VITE_LEXICON_API_ENDPOINT: 'https://www.publicprocurement.be/api/lex/',
+  VITE_AUDIT_API_ENDPOINT: 'https://www.publicprocurement.be/api/aud/',
+  VITE_APPROVALS_API_ENDPOINT: 'https://www.publicprocurement.be/api/apb/',
+  VITE_CONFIG_API_ENDPOINT: 'https://www.publicprocurement.be/api/cfg/',
+  VITE_ACCREDITATION_CLASS_NEW_AMOUNTS_FROM: '2024-06-01T00:00:00',
+  VITE_GLOBAL_FEATURE_TOGGLES__JOINT_SUBMISSIONS: 'true',
+  VITE_BE_FGOV_BOSA_EPROC_TOGGLE_ENABLE_BETTER_BUSINESS_CARDS: 'true',
+  VITE_GLOBAL_FEATURE_TOGGLES__ENABLE_EMERGENCY_PROCEDURE: 'true',
+  VITE_EFORMS_TED_NOTICE_DOWNLOAD_BASE_URL: 'https://ted.europa.eu/udl',
+  VITE_PUBLICATION_DOCUMENTS_ARCHIVE_MODE: 'PRESIGNED',
+  VITE_AUTH_URL: 'https://www.publicprocurement.be/auth',
+  VITE_AUTH_REALM: 'supplier',
+  VITE_AUTH_CLIENTID: 'frontend-public',
+  VITE_AUTH_CLIENTSECRET: '<weg>',
+  VITE_GLOBAL_FEATURE_TOGGLES__ENABLE_VAT_ON_CONTRIBUTIONS: 'false',
+  VITE_GLOBAL_FEATURE_TOGGLES__ENABLE_STRUCTURED_DOCUMENTS: 'true'
+}
+
+
+## https://www.publicprocurement.be/assets/public-DwhR2obY.js 200 27521
+  .. ormTypeHelper-BoW4yafP.js";let m;function Be(e){return d(this,null,function*(){var t=e.clientId,r=e.clientSecret,o=`${e.url}/realms/${e.realm}/protocol/openid-connect/token`,u="openid",E={grant_type:"client_credentials",scope:u},p=[];for(var S in E){var _=encodeURIComponent(S),l=encodeURIComponent(E[S]);p.push(_+"="+l)}return p=p.join("&"),yield J.post(o,p,{headers:{"Content-Type":"application/x-www-form-urlencoded",Authorization:"Basic "+btoa(t+":"+r)}})})}function ve(e){return d(this,null,function*(){m=new Ne({
+
+## https://www.publicprocurement.be/assets/uppy-yk0N71as.js 200 169360
+
+## https://www.publicprocurement.be/assets/ConfigHelper-nxYNKrGN.js 200 588597
+
+## https://www.publicprocurement.be/assets/vue-runtime-CMhRj5xi.js 200 89685
+
+## https://www.publicprocurement.be/assets/700-D5CoB4L2.js 200 1452798
+  .. ,startDate:r,endDate:n}){return Xa.createDefaultDateHeaderFilter({fieldName:t,startDate:r,endDate:n})}}const EB=(e=se)=>({getByShortLinkForSearchAndPublications:({shortLink:n},s,l,i)=>e.get(`/api/sea/search/publications/byShortLink/${encodeURIComponent(String(n))}`,y(a({},i),{params:a(a({},s),i==null?void 0:i.params),headers:a(a({},l),i==null?void 0:i.headers)})),buildGetByShortLinkForSearchAndPublicationsUrl:({shortLink:n},s)=>e.create({baseURL:"",params:null}).getUri({url:`/api/sea/search/publications/byShortLin
+  .. },s),i==null?void 0:i.params),headers:a(a({},l),i==null?void 0:i.headers)})),buildGetByShortLinkForSearchAndPublicationsUrl:({shortLink:n},s)=>e.create({baseURL:"",params:null}).getUri({url:`/api/sea/search/publications/byShortLink/${encodeURIComponent(String(n))}`,baseURL:"",params:s})}),TB=(e=se)=>({listEnterprisesForSearch:(l,i,o)=>e.get("/api/sea/search/enterprises",y(a({},o),{params:a(a({},l),o==null?void 0:o.params),headers:a(a({},i),o==null?void 0:o.headers)})),buildListEnterprisesForSearchUrl:l=>e.create({
+  .. isesUrl:()=>e.create({baseURL:"",params:null}).getUri({url:"/api/sea/search/enterprises",baseURL:""})}),OB=(e=se)=>({getFiltersByShortLinkForSearchAndPublications:({shortLink:n},s,l)=>e.get(`/api/sea/search/publications/filtersByShortLink/${encodeURIComponent(String(n))}`,y(a({},l),{headers:a(a({},s),l==null?void 0:l.headers)})),buildGetFiltersByShortLinkForSearchAndPublicationsUrl:({shortLink:n})=>e.create({baseURL:"",params:null}).getUri({url:`/api/sea/search/publications/filtersByShortLink/${encodeURIComponent(
+  .. (String(n))}`,y(a({},l),{headers:a(a({},s),l==null?void 0:l.headers)})),buildGetFiltersByShortLinkForSearchAndPublicationsUrl:({shortLink:n})=>e.create({baseURL:"",params:null}).getUri({url:`/api/sea/search/publications/filtersByShortLink/${encodeURIComponent(String(n))}`,baseURL:""})}),$B=(e=se)=>({getSearchOrganisationsFacetCaptions:(u,m,d)=>e.get("/api/sea/search/organisations/facet-captions",y(a({},d),{params:a(a({},u),d==null?void 0:d.params),headers:a(a({},m),d==null?void 0:d.headers)})),buildGetSearchOrgani
+  .. aseURL:"",params:null}).getUri({url:`/api/sea/search/organisations/${encodeURIComponent(String(u))}/shop-items`,baseURL:"",params:m})}),_B=(e=se)=>({listPublicationsForSearch:(o,c,u)=>e.get("/api/sea/search/publications",y(a({},u),{params:a(a({},o),u==null?void 0:u.params),headers:a(a({},c),u==null?void 0:u.headers)})),buildListPublicationsForSearchUrl:o=>e.create({baseURL:"",params:null}).getUri({url:"/api/sea/search/publications",baseURL:"",params:o}),postSearchPublications:(o,c,u,m)=>e.post("/api/sea/search/pub
+  .. ions",y(a({},u),{params:a(a({},o),u==null?void 0:u.params),headers:a(a({},c),u==null?void 0:u.headers)})),buildListPublicationsForSearchUrl:o=>e.create({baseURL:"",params:null}).getUri({url:"/api/sea/search/publications",baseURL:"",params:o}),postSearchPublications:(o,c,u,m)=>e.post("/api/sea/search/publications",o,y(a({},m),{params:a(a({},c),m==null?void 0:m.params),headers:a(a({},u),m==null?void 0:m.headers)})),buildPostSearchPublicationsUrl:o=>e.create({baseURL:"",params:null}).getUri({url:"/api/sea/search/publ
+  .. headers)})),buildListPublicationsForSearchUrl:o=>e.create({baseURL:"",params:null}).getUri({url:"/api/sea/search/publications",baseURL:"",params:o}),postSearchPublications:(o,c,u,m)=>e.post("/api/sea/search/publications",o,y(a({},m),{params:a(a({},c),m==null?void 0:m.params),headers:a(a({},u),m==null?void 0:m.headers)})),buildPostSearchPublicationsUrl:o=>e.create({baseURL:"",params:null}).getUri({url:"/api/sea/search/publications",baseURL:"",params:o}),generatePublicationShortLinkForSearch:(o,c,u)=>e.post("/api/se
+  .. tions",o,y(a({},m),{params:a(a({},c),m==null?void 0:m.params),headers:a(a({},u),m==null?void 0:m.headers)})),buildPostSearchPublicationsUrl:o=>e.create({baseURL:"",params:null}).getUri({url:"/api/sea/search/publications",baseURL:"",params:o}),generatePublicationShortLinkForSearch:(o,c,u)=>e.post("/api/sea/search/publications/generateShortLink",o,y(a({},u),{headers:a(a({},c),u==null?void 0:u.headers)})),buildGeneratePublicationShortLinkForSearchUrl:()=>e.create({baseURL:"",params:null}).getUri({url:"/api/sea/search
+  .. ),buildPostSearchPublicationsUrl:o=>e.create({baseURL:"",params:null}).getUri({url:"/api/sea/search/publications",baseURL:"",params:o}),generatePublicationShortLinkForSearch:(o,c,u)=>e.post("/api/sea/search/publications/generateShortLink",o,y(a({},u),{headers:a(a({},c),u==null?void 0:u.headers)})),buildGeneratePublicationShortLinkForSearchUrl:()=>e.create({baseURL:"",params:null}).getUri({url:"/api/sea/search/publications/generateShortLink",baseURL:""})}),FB=(e=se)=>a(a(a(a(a({},EB(e)),TB(e)),OB(e)),$B(e)),_B(e));
+  .. /publications/generateShortLink",o,y(a({},u),{headers:a(a({},c),u==null?void 0:u.headers)})),buildGeneratePublicationShortLinkForSearchUrl:()=>e.create({baseURL:"",params:null}).getUri({url:"/api/sea/search/publications/generateShortLink",baseURL:""})}),FB=(e=se)=>a(a(a(a(a({},EB(e)),TB(e)),OB(e)),$B(e)),_B(e));let hg;function VB(e){hg=FB(Wi(e,"/api/sea"))}function mr(){if(!hg)throw new Error("Call configureApiServices before using an API service");return hg}function BB(e,t){const r=new lT(e.headers);for(const[n,s
+
+## https://www.publicprocurement.be/assets/Forum-Dl7oyEY6.js 200 8639
+
+## https://www.publicprocurement.be/assets/classes-CRnAXjBS.js 200 15064
+
+## https://www.publicprocurement.be/assets/FormTypeHelper-BoW4yafP.js 200 4023
+
+## https://www.publicprocurement.be/assets/bda-DgXc-n7I.js 200 6876
+  .. D5CoB4L2.js";import{D as c}from"./ConfigHelper-nxYNKrGN.js";function v(n){return b(n,{issue:"CAST-052",kind:"unverified-contract",reason:"SEA (not verifiable from the DOS checkout): for POST /api/sea/search/publications, does the service accept cpvCodes/nutsCodes as code strings and accreditations as category_level strings where the snapshot documents objects, read `order` from the body although the snapshot documents it only as a query parameter, and tolerate null entries in noticeSubtypes (FormTypeHelper can yie
+  .. ze,order:a==null?void 0:a.order})),{publications:A,totalCount:w,filters:P}=b(F.data,{issue:"CAST-053",kind:"unverified-contract",reason:"SEA (not verifiable from the DOS checkout): does POST /api/sea/search/publications always return `publications` (documented optional) and a `filters` object (PublicationSearchFiltersForResponse, absent from the documented PublicationResultSummary)? PublicationSearch.mapApiPublicationToPublication and the search page read both."});return{publications:A.map(C.mapApiPublicationToPub
+  .. nction*(){var a,t,u;try{const o=b(yield B.getForSearchAndPublications({shortLink:e}),{issue:"CAST-052",kind:"unverified-contract",reason:"SEA (not verifiable from the DOS checkout): does GET /api/sea/search/publications/filtersByShortLink/{shortLink} return cpvCodes/nutsCodes/accreditations as strings (codes and category_level values) rather than the objects the snapshot documents? The search controls consume them as strings."});return{terms:o.terms,procurementProcedureTypes:o.procurementProcedureTypes,dispatchDat
