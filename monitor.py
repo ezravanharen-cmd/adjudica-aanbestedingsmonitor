@@ -721,6 +721,113 @@ def haal_coming_up(cfg, db):
     return resultaat
 
 
+# ---------------------------------------------------------------- Marktanalyse (gunningen van dit jaar)
+
+MA_VELDEN = ["publication-number", "notice-type", "notice-title", "buyer-name", "buyer-country", "classification-cpv",
+             "publication-date", "winner-name", "result-value-lot", "links"]
+RECHTSVORMEN = re.compile(r"\b(s\s?a|n\s?v|b\s?v|bvba|bv|nv|sprl|srl|sas|sasu|sarl|eurl|snc|scrl|scs|sca|sc|cv|vof|gmbh|ag|"
+                          r"ltd|limited|plc|inc|llc|asbl|vzw|se)\b")
+
+
+def alle_namen(v, voorkeur=("nld", "fra", "eng", "deu")):
+    """Alle winnaarsnamen uit een TED-veld (meertalig object of lijst)."""
+    if isinstance(v, dict):
+        v = next((v[t] for t in voorkeur if v.get(t)), None) or next((x for x in v.values() if x), None)
+    uit = []
+    for x in lijst(v):
+        if isinstance(x, (dict, list)):
+            uit += alle_namen(x, voorkeur)
+        elif x and str(x).strip():
+            uit.append(re.sub(r"\s+", " ", str(x)).strip())
+    return list(dict.fromkeys(uit))
+
+
+def partij_sleutel(naam, groepen):
+    v = re.sub(r"[^a-z0-9]+", " ", vouw(naam)).strip()
+    for groep, patronen in groepen:
+        if any(re.search(r"(^| )" + re.escape(vouw(pt).strip()) + r"( |$)", v) for pt in patronen):
+            return "g:" + groep, groep
+    k = re.sub(r"\s+", " ", RECHTSVORMEN.sub(" ", v)).strip()
+    return ("n:" + k if k else "n:" + v), None
+
+
+def _ma_termen(cpv, wildcard):
+    uit = []
+    for c in cpv:
+        c = str(c).strip()
+        if len(c) >= 8:
+            uit.append(c[:8])
+        elif wildcard:
+            uit.append(c + "*")
+        else:
+            uit.append(c.ljust(8, "0"))
+    return " ".join(dict.fromkeys(uit))
+
+
+def haal_marktanalyse(cfg, db):
+    mcfg = cfg.get("marktanalyse") or {}
+    jaar = dt.date.today().year
+    van = mcfg.get("van") or "%d0101" % jaar
+    groepen = list((mcfg.get("groepen") or {}).items())
+    luiken = mcfg.get("luiken", ["documenten", "it"])
+    profielen = [p for p in cfg["profielen"] if p.get("luik") in luiken and p.get("cpv") and not p.get("regel")]
+    gunningen, partijen, cats, modus = {}, {}, [], None
+    for p in profielen:
+        notices = None
+        for wildcard in ([True, False] if modus is None else [modus]):
+            q = ("buyer-country IN (%s) AND notice-type IN (can-standard can-social) AND publication-date>=%s "
+                 "AND classification-cpv IN (%s)") % (" ".join(cfg["landen"]), van, _ma_termen(p["cpv"], wildcard))
+            try:
+                notices = ted_alle(q, MA_VELDEN, mcfg.get("max_paginas", 40))
+                modus = wildcard
+                break
+            except Exception as e:  # noqa
+                log.warning("Marktanalyse %s (%s): %s", p["id"], "wildcard" if wildcard else "exact", str(e)[:200])
+        if notices is None:
+            continue
+        n_cat = 0
+        for n in notices:
+            namen = alle_namen(n.get("winner-name"))
+            if not namen:
+                continue
+            pub = n.get("publication-number", "")
+            g = gunningen.get(pub)
+            if g is None:
+                links = (n.get("links") or {}).get("html") or {}
+                waarden = [float(x) for x in lijst(n.get("result-value-lot")) if re.match(r"^\d+(\.\d+)?$", str(x))]
+                sleutels = []
+                for nm in namen:
+                    k, groep = partij_sleutel(nm, groepen)
+                    pt = partijen.setdefault(k, {"namen": {}, "groep": bool(groep)})
+                    weergave = groep or nm
+                    pt["namen"][weergave] = pt["namen"].get(weergave, 0) + 1
+                    if k not in sleutels:
+                        sleutels.append(k)
+                g = gunningen[pub] = {
+                    "id": pub, "t": ted_titel(kies_taal(n.get("notice-title")))[:200], "k": kies_taal(n.get("buyer-name"))[:120],
+                    "l": (lijst(n.get("buyer-country")) or [""])[0], "d": datum(n.get("publication-date")),
+                    "w": round(sum(waarden)) if waarden else None, "p": sleutels, "c": [],
+                    "u": links.get("NLD") or links.get("FRA") or "https://ted.europa.eu/nl/notice/-/detail/%s" % pub,
+                }
+            if p["id"] not in g["c"]:
+                g["c"].append(p["id"])
+                n_cat += 1
+        cats.append({"id": p["id"], "naam": p["naam"], "aantal": n_cat})
+        log.info("Marktanalyse %s: %d gunningen met winnaar", p["id"], n_cat)
+    if modus is None:
+        raise IOError("TED-zoekopdracht voor de marktanalyse mislukt")
+    focus = [partij_sleutel(x, groepen)[0] for x in mcfg.get("focus", [])]
+    markt = {
+        "jaar": jaar, "van": "%s-%s-%s" % (van[:4], van[4:6], van[6:8]), "bron": "TED",
+        "zoekwijze": "cpv-prefix" if modus else "cpv-exact", "categorieen": cats, "focus": focus,
+        "partijen": {k: {"naam": max(v["namen"].items(), key=lambda x: x[1])[0], "groep": v["groep"]} for k, v in partijen.items()},
+        "gunningen": sorted(gunningen.values(), key=lambda g: g["d"], reverse=True),
+    }
+    meta(db, "marktanalyse", json.dumps(markt, ensure_ascii=False))
+    db.commit()
+    return markt
+
+
 # ---------------------------------------------------------------- matching
 
 
@@ -841,6 +948,7 @@ def schrijf_output(db, cfg, run_info):
         "profielen": [{"id": p["id"], "naam": p["naam"], "luik": p["luik"]} for p in cfg["profielen"]],
         "items": items,
         "coming_up": json.loads(meta(db, "coming_up") or "[]"),
+        "markt": json.loads(meta(db, "marktanalyse") or "null"),
     }
     pad = os.path.join(OUT_DIR, "data.json")
     with open(pad + ".tmp", "w", encoding="utf-8") as f:
@@ -908,7 +1016,7 @@ def herbereken(db, cfg):
 def main():
     ap = argparse.ArgumentParser(description="Aanbestedingsmonitor")
     ap.add_argument("--dagen", type=int, help="Kijk N dagen terug (standaard: sinds laatste run)")
-    ap.add_argument("--alleen", help="Eén bron: ted, tenderned, boamp, pmp_lu, coming_up")
+    ap.add_argument("--alleen", help="Eén bron: ted, tenderned, boamp, pmp_lu, eprocurement, coming_up, marktanalyse")
     ap.add_argument("--geen-melding", action="store_true")
     ap.add_argument("--herbereken", action="store_true",
                     help="Toets opgeslagen treffers opnieuw aan config.json (zonder downloaden) en bouw het dashboard opnieuw")
@@ -1002,6 +1110,14 @@ def main():
         except Exception as e:  # noqa
             log.exception("Coming up mislukt")
             status["coming_up"] = {"ok": False, "fout": str(e)[:300]}
+
+    if cfg.get("marktanalyse") and (not args.alleen or args.alleen == "marktanalyse"):
+        try:
+            mk = haal_marktanalyse(cfg, db)
+            status["marktanalyse"] = {"ok": True, "aantal": len(mk["gunningen"]), "zoekwijze": mk["zoekwijze"]}
+        except Exception as e:  # noqa
+            log.exception("Marktanalyse mislukt")
+            status["marktanalyse"] = {"ok": False, "fout": str(e)[:300]}
 
     if any(s.get("ok") for s in status.values()):
         meta(db, "laatste_run_datum", vandaag.isoformat())

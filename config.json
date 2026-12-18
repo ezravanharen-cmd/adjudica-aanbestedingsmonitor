@@ -629,5 +629,67 @@
         "66172000"
       ]
     }
-  ]
+  ],
+  "marktanalyse": {
+    "_uitleg": "Gunningen van dit jaar (TED) per categorie: alle profielen met CPV-codes uit de vermelde luiken. 'groepen' bundelt varianten van een bedrijfsnaam; 'focus' zijn de partijen die bovenaan uitgelicht worden.",
+    "luiken": [
+      "documenten",
+      "it"
+    ],
+    "focus": [
+      "IPEX",
+      "Speos",
+      "Easypost",
+      "Doccle"
+    ],
+    "groepen": {
+      "IPEX": [
+        "ipex"
+      ],
+      "Speos": [
+        "speos"
+      ],
+      "Easypost": [
+        "easypost",
+        "easy post"
+      ],
+      "Doccle": [
+        "doccle"
+      ],
+      "bpost": [
+        "bpost"
+      ],
+      "Docapost": [
+        "docapost"
+      ],
+      "Maileva": [
+        "maileva"
+      ],
+      "PostNL": [
+        "postnl"
+      ],
+      "Paragon": [
+        "paragon"
+      ],
+      "Xerox": [
+        "xerox"
+      ],
+      "Ricoh": [
+        "ricoh"
+      ],
+      "Canon": [
+        "canon"
+      ],
+      "Konica Minolta": [
+        "konica minolta"
+      ],
+      "Isabel": [
+        "isabel"
+      ],
+      "Intrum": [
+        "intrum"
+      ]
+    },
+    "max_paginas": 40
+  }
 }

@@ -138,6 +138,33 @@ ol.list{list-style:none;margin:0;padding:0;background:var(--paper);border:1px so
   .meta-r{justify-items:start;text-align:left;grid-auto-flow:column;justify-content:start;align-items:center}
 }
 @media (prefers-reduced-motion:no-preference){.item{transition:opacity .15s}}
+.mk-focus{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+.mk-kaart{font:inherit;text-align:left;display:grid;gap:2px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);cursor:pointer}
+.mk-kaart b{font-family:var(--f-display);font-size:24px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.mk-kaart span{font-size:13px;color:var(--muted)}
+.mk-kaart[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.mk-kop,.mk-rij{display:grid;grid-template-columns:minmax(0,1fr) 90px 110px 120px;gap:12px;align-items:center;padding:10px 16px}
+.mk-kop{font-family:var(--f-mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);background:var(--bg)}
+.mk-rij{width:100%;font:inherit;text-align:left;background:none;border:0;border-top:1px solid var(--line);color:var(--ink);cursor:pointer}
+.mk-rij:hover{background:var(--accent-soft)}
+.mk-rij[aria-expanded="true"]{background:var(--accent-soft)}
+.mk-naam{font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mk-naam .tag{margin-left:6px;font-weight:600}
+.mk-num{font-variant-numeric:tabular-nums;text-align:right}
+.mk-num b{font-size:16px}
+.mk-staaf{height:4px;border-radius:2px;background:var(--accent);margin-top:4px;opacity:.55}
+.mk-detail{list-style:none;margin:0;padding:4px 0 8px;background:var(--paper);border-top:1px solid var(--line)}
+.mk-detail li{display:grid;grid-template-columns:80px minmax(0,1fr) 130px;gap:12px;padding:8px 16px 8px 28px;border-top:1px dashed var(--line);font-size:13.5px}
+.mk-detail li:first-child{border-top:0}
+.mk-detail .mk-w{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+.mk-detail .mk-mee{font-size:12.5px;color:var(--muted)}
+@media (max-width:720px){
+  .mk-kop{display:none}
+  .mk-rij{grid-template-columns:minmax(0,1fr) auto;row-gap:2px}
+  .mk-rij .mk-extra{grid-column:1/-1;text-align:left;font-size:12.5px;color:var(--muted)}
+  .mk-detail li{grid-template-columns:minmax(0,1fr);padding-left:16px}
+  .mk-detail .mk-w{text-align:left}
+}
 </style>
 
 <div class="wrap">
@@ -173,6 +200,10 @@ ol.list{list-style:none;margin:0;padding:0;background:var(--paper);border:1px so
   </div>
   <div class="summary" id="summary"></div>
   <ol class="list" id="list"></ol>
+  <section id="markt" hidden>
+    <div class="mk-focus" id="mkFocus"></div>
+    <div class="list" id="mkTabel" style="margin-top:14px"></div>
+  </section>
   <section class="meld" id="meld" hidden>
     <div class="mkop"><div><h2 data-i18n="meldTitel"></h2><p data-i18n="meldIntro"></p></div>
       <button type="button" class="hoofdknop" id="meldNieuw" data-i18n="meldToevoegen"></button></div>
@@ -208,6 +239,12 @@ const T = {
     reden:{"no-rece":"Geen offertes of aanvragen ontvangen","all-rej":"Alle offertes/aanvragen afgewezen","chan-need":"Gewijzigde behoefte van de aanbesteder",
       "ins-funds":"Onvoldoende middelen","one-admis":"Slechts één aanvaardbare offerte"}, deels:" (enkele percelen)",
     waarom:{cpv:"CPV", trefwoord:"trefwoord", levering:"levering zonder raamovereenkomst"},
+    markt:"Marktanalyse", mkAlle:"Alle categorieën",
+    mkIntro:(j,v)=>`Wie haalde in ${j} opdrachten binnen? Gebaseerd op de gunningsberichten op TED sinds ${v} in België, Nederland, Luxemburg en Frankrijk. Opdrachten onder de Europese drempels staan er niet in. Klik op een partij voor haar gunningsverslagen.`,
+    mkPartij:"Partij", mkGunningen:"Gunningen", mkLaatste:"Laatste gunning", mkLanden:"Landen", mkGevolgd:"Gevolgd",
+    mkSamen:n=>`${n} gunningen`, mkPartijen:n=>`${n} partijen`, mkMet:"Samen met", mkGeen:"Geen gunningen gevonden voor deze filters.",
+    mkNogGeen:"De marktanalyse wordt bij de volgende ochtendrun opgebouwd.", mkZoek:"Zoek een partij…", mkWaarde:"Opdrachtwaarde",
+    mkKopie:n=>`${n} gunning${n===1?"":"en"} dit jaar`,
     meldKnop:"Mailmeldingen", meldTitel:"Mailmeldingen", meldToevoegen:"Ontvanger toevoegen",
     meldIntro:"Elke ontvanger krijgt op werkdagen na de ochtendrun één mail met de nieuwe publicaties voor de gekozen categorieën en landen.",
     meldNaam:"Naam", meldMail:"E-mailadres", meldTaal:"Taal van de mail", meldCat:"Categorieën", meldLand:"Landen",
@@ -239,6 +276,12 @@ const T = {
     reden:{"no-rece":"Aucune offre ni demande reçue","all-rej":"Toutes les offres/demandes rejetées","chan-need":"Changement des besoins de l'acheteur",
       "ins-funds":"Fonds insuffisants","one-admis":"Une seule offre recevable"}, deels:" (certains lots)",
     waarom:{cpv:"CPV", trefwoord:"mot-clé", levering:"fourniture hors accord-cadre"},
+    markt:"Analyse du marché", mkAlle:"Toutes les catégories",
+    mkIntro:(j,v)=>`Qui a remporté des marchés en ${j} ? Sur la base des avis d'attribution publiés sur TED depuis le ${v} en Belgique, aux Pays-Bas, au Luxembourg et en France. Les marchés sous les seuils européens n'y figurent pas. Cliquez sur une entreprise pour voir ses avis d'attribution.`,
+    mkPartij:"Entreprise", mkGunningen:"Attributions", mkLaatste:"Dernière attribution", mkLanden:"Pays", mkGevolgd:"Suivi",
+    mkSamen:n=>`${n} attributions`, mkPartijen:n=>`${n} entreprises`, mkMet:"Avec", mkGeen:"Aucune attribution pour ces filtres.",
+    mkNogGeen:"L'analyse du marché sera constituée lors de la prochaine mise à jour du matin.", mkZoek:"Rechercher une entreprise…", mkWaarde:"Valeur du marché",
+    mkKopie:n=>`${n} attribution${n===1?"":"s"} cette année`,
     meldKnop:"Alertes e-mail", meldTitel:"Alertes e-mail", meldToevoegen:"Ajouter un destinataire",
     meldIntro:"Les jours ouvrables, après la mise à jour du matin, chaque destinataire reçoit un e-mail avec les nouveaux avis pour les catégories et pays choisis.",
     meldNaam:"Nom", meldMail:"Adresse e-mail", meldTaal:"Langue de l'e-mail", meldCat:"Catégories", meldLand:"Pays",
@@ -255,7 +298,7 @@ const store = {
   set(k,v){try{localStorage.setItem("am:"+k,JSON.stringify(v))}catch(e){}}
 };
 const state = {luik: store.get("luik","documenten"), land:new Set(), profiel:new Set(), toon:60, taal: store.get("taal","nl"),
-  fav: {}};
+  fav: {}, mkCat: store.get("mkCat","alle"), mkOpen: null, mkToon: 50};
 try{ for (const id of store.get("bewaard",[])) state.fav[id]=null; }catch(e){}
 let DATA = null;
 const t = k => T[state.taal][k];
@@ -348,7 +391,7 @@ function renderStatus(){
   const s=document.getElementById("status"); const run=DATA.run||{};
   const tijd = run.tijdstip ? new Date(run.tijdstip) : null;
   let h = tijd ? `${t("bijgewerkt")} ${tijd.toLocaleDateString(locale(),{weekday:"short",day:"numeric",month:"short"})} ${tijd.toLocaleTimeString(locale(),{hour:"2-digit",minute:"2-digit"})}` : "";
-  const namen={ted:"TED",tenderned:"TenderNed",boamp:"BOAMP",pmp_lu:"pmp.lu",eprocurement:"e-Procurement",coming_up:"Coming up"};
+  const namen={ted:"TED",tenderned:"TenderNed",boamp:"BOAMP",pmp_lu:"pmp.lu",eprocurement:"e-Procurement",coming_up:"Coming up",marktanalyse:"Marktanalyse"};
   for (const [k,v] of Object.entries(run.bronnen||{})) h += ` <span class="src ${v.ok?"ok":"fail"}" title="${esc(v.ok?t("opgehaald")(v.aantal):v.fout)}">${namen[k]||k}</span>`;
   s.innerHTML = h;
   const note=document.getElementById("note");
@@ -390,6 +433,7 @@ function renderTabs(){
     `<button type="button" class="mb-knop" data-luik="favorieten" aria-current="${!state.meld && state.luik==="favorieten"}">★ ${esc(t("favorieten"))} <span class="count">${favLijst().length}</span></button>`
     + dd("cat", t("categorieen"), huidigCat, catItems)
     + (cu.length ? dd("cu", t("comingUp"), huidigCU && {naam:huidigCU.naam}, cu.map(l=>({luik:"cu:"+l.id,naam:l.naam,sub:t("cuSub")(l.maanden||12),count:l.items.length}))) : "")
+    + `<button type="button" class="mb-knop" data-luik="markt" aria-current="${!state.meld && state.luik==="markt"}">${esc(t("markt"))}</button>`
     + (meldCol ? `<button type="button" class="mb-knop" id="meldTab" aria-current="${!!state.meld}">${esc(t("meldKnop"))}</button>` : "");
   const mt=document.getElementById("meldTab"); if(mt) mt.onclick=()=>{ state.meld=true; sluitMenus(); render(); };
   nav.querySelectorAll("[data-luik]").forEach(b=>b.onclick=()=>kies(b.dataset.luik));
@@ -407,7 +451,7 @@ function renderChips(){
   const pc=document.getElementById("profielen");
   const profs = state.luik==="niet_gegund"
     ? DATA.profielen.filter(p=>p.luik==="documenten"||p.luik==="it").map(p=>({id:p.id,naam:t("sector")+": "+profielNaam(p.id)}))
-    : (state.luik==="favorieten" || isCU()) ? []
+    : (state.luik==="favorieten" || isCU() || state.luik==="markt") ? []
     : DATA.profielen.filter(p=>p.luik===state.luik).map(p=>({id:p.id,naam:profielNaam(p.id)}));
   pc.innerHTML = profs.length>1 ? profs.map(p=>`<button type="button" class="chip" data-p="${p.id}" aria-pressed="${state.profiel.has(p.id)}">${esc(p.naam)}</button>`).join("") : "";
   pc.querySelectorAll("button").forEach(b=>b.onclick=()=>{const k=b.dataset.p; state.profiel.has(k)?state.profiel.delete(k):state.profiel.add(k); render();});
@@ -491,6 +535,72 @@ function rij(it){
     </div></li>`;
 }
 
+function mkData(){ return DATA && DATA.markt; }
+function mkGefilterd(){
+  const m=mkData(); if(!m) return [];
+  return m.gunningen.filter(g=>(state.mkCat==="alle"||g.c.includes(state.mkCat)) && (!state.land.size||state.land.has(g.l)));
+}
+function mkAgg(gun){
+  const per={};
+  for (const g of gun) for (const k of g.p) {
+    const a = per[k] || (per[k]={k, n:0, laatste:"", landen:new Set(), cats:new Set()});
+    a.n++; if (g.d>a.laatste) a.laatste=g.d; a.landen.add(g.l); g.c.forEach(c=>a.cats.add(c));
+  }
+  return per;
+}
+function mkNaam(k){ const p=(mkData().partijen||{})[k]; return p ? p.naam : k.replace(/^[gn]:/,""); }
+function renderMarkt(){
+  const m=mkData();
+  const so=document.getElementById("sort"); so.hidden=true;
+  document.getElementById("filters2").hidden=true;
+  document.getElementById("togNieuw").hidden=true; document.getElementById("togOpen").hidden=true;
+  const q=document.getElementById("q"); q.placeholder=t("mkZoek");
+  const intro=document.getElementById("cuIntro");
+  const focusEl=document.getElementById("mkFocus"), tab=document.getElementById("mkTabel");
+  if (!m) { intro.hidden=false; intro.textContent=t("mkNogGeen"); focusEl.innerHTML=""; tab.innerHTML=""; document.getElementById("summary").textContent=""; return; }
+  intro.hidden=false; intro.textContent=t("mkIntro")(m.jaar, fmtDatum(m.van));
+  // categorie-chips in de profielenstrook
+  const f2=document.getElementById("filters2"); f2.hidden=false;
+  const pc=document.getElementById("profielen");
+  const cats=[{id:"alle",naam:t("mkAlle")}].concat(m.categorieen.filter(c=>c.aantal).map(c=>({id:c.id,naam:profielNaam(c.id)})));
+  if (!cats.some(c=>c.id===state.mkCat)) state.mkCat="alle";
+  pc.innerHTML=cats.map(c=>`<button type="button" class="chip" data-mkcat="${c.id}" aria-pressed="${state.mkCat===c.id}">${esc(c.naam)}</button>`).join("");
+  pc.querySelectorAll("[data-mkcat]").forEach(b=>b.onclick=()=>{state.mkCat=b.dataset.mkcat; store.set("mkCat",state.mkCat); state.mkOpen=null; state.mkToon=50; render();});
+  const gun=mkGefilterd(), per=mkAgg(gun);
+  // gevolgde partijen
+  focusEl.innerHTML=(m.focus||[]).map(k=>{ const a=per[k]; return `<button type="button" class="mk-kaart" data-mkp="${esc(k)}" aria-pressed="${state.mkOpen===k}">
+    <span>${esc(mkNaam(k))}</span><b>${a?a.n:0}</b><span>${a?esc(t("mkLaatste"))+": "+fmtDatum(a.laatste):"—"}</span></button>`; }).join("");
+  // tabel
+  const zoek=q.value.trim().toLowerCase();
+  let rijen=Object.values(per);
+  if (zoek) rijen=rijen.filter(a=>mkNaam(a.k).toLowerCase().includes(zoek));
+  rijen.sort((a,b)=>b.n-a.n || mkNaam(a.k).localeCompare(mkNaam(b.k)));
+  const max=rijen.length?rijen[0].n:1, focus=new Set(m.focus||[]);
+  const detail=k=>{
+    const lijst=gun.filter(g=>g.p.includes(k));
+    return `<ol class="mk-detail">${lijst.map(g=>{ const mee=g.p.filter(x=>x!==k);
+      return `<li><span>${fmtDatum(g.d)}<br><span class="flag">${LANDEN[g.l]||esc(g.l)}</span></span>
+        <span><a class="title" href="${esc(g.u)}" target="_blank" rel="noopener">${esc(g.t||t("zonderTitel"))}</a>
+          <div class="buyer">${esc(g.k)}</div>
+          <div class="tags">${g.c.map(c=>`<span class="tag">${esc(profielNaam(c))}</span>`).join("")}</div>
+          ${mee.length?`<div class="mk-mee">${esc(t("mkMet"))}: ${mee.slice(0,6).map(x=>esc(mkNaam(x))).join(", ")}${mee.length>6?` +${mee.length-6}`:""}</div>`:""}</span>
+        <span class="mk-w">${g.w?fmtWaarde(g.w,"EUR"):""}</span></li>`; }).join("")}</ol>`;
+  };
+  const toon = state.mkOpen && !rijen.slice(0,state.mkToon).some(a=>a.k===state.mkOpen) && per[state.mkOpen]
+    ? rijen.slice(0,state.mkToon).concat([per[state.mkOpen]]) : rijen.slice(0,state.mkToon);
+  tab.innerHTML = rijen.length ? `<div class="mk-kop"><span>${esc(t("mkPartij"))}</span><span class="mk-num">${esc(t("mkGunningen"))}</span><span>${esc(t("mkLaatste"))}</span><span>${esc(t("mkLanden"))}</span></div>`
+    + toon.map(a=>`<button type="button" class="mk-rij" data-mkp="${esc(a.k)}" aria-expanded="${state.mkOpen===a.k}">
+        <span class="mk-naam">${esc(mkNaam(a.k))}${focus.has(a.k)?`<span class="tag new">${esc(t("mkGevolgd"))}</span>`:""}<div class="mk-staaf" style="width:${Math.max(2,Math.round(a.n/max*100))}%"></div></span>
+        <span class="mk-num"><b>${a.n}</b></span>
+        <span class="mk-extra">${fmtDatum(a.laatste)}</span>
+        <span class="mk-extra">${[...a.landen].map(l=>LANDEN[l]||l).join(" · ")}</span></button>`
+      + (state.mkOpen===a.k?detail(a.k):"")).join("")
+    : `<div class="empty">${esc(t("mkGeen"))}</div>`;
+  document.getElementById("summary").textContent = t("mkSamen")(gun.length)+" · "+t("mkPartijen")(rijen.length)+(rijen.length>state.mkToon?` · ${t("getoond")(Math.min(state.mkToon,rijen.length))}`:"");
+  const more=document.getElementById("more"); more.hidden = rijen.length<=state.mkToon;
+  document.querySelectorAll("#markt [data-mkp]").forEach(b=>b.onclick=()=>{ const k=b.dataset.mkp; state.mkOpen = state.mkOpen===k?null:k; render();
+    if(state.mkOpen){ const el=document.querySelector(`#mkTabel [data-mkp="${CSS.escape(k)}"]`); if(el) el.scrollIntoView({block:"nearest"}); } });
+}
 function render(){
   vertaalStatisch(); renderStatus(); renderTabs(); renderChips();
   const r=gefilterd();
@@ -515,10 +625,14 @@ function render(){
   list.innerHTML = r.length ? html : `<li class="empty">${state.luik==="favorieten"?t("favLeeg"):cu?t("cuLeeg"):t("leeg")}</li>`;
   document.getElementById("summary").textContent = t("publicaties")(r.length)+(r.length>state.toon?` · ${t("getoond")(state.toon)}`:"");
   document.getElementById("more").hidden = r.length<=state.toon;
+  const mk = !state.meld && state.luik==="markt";
+  document.getElementById("markt").hidden = !mk;
+  document.getElementById("sort").hidden = mk;
+  if (mk) { renderMarkt(); }
   document.getElementById("meld").hidden = !state.meld;
   if (state.meld) { for (const id of ["filters1","filters2","list","more","cuIntro"]) document.getElementById(id).hidden=true;
     document.getElementById("summary").textContent=""; renderMeld(); }
-  else { document.getElementById("filters1").hidden=false; list.hidden=false; }
+  else { document.getElementById("filters1").hidden=false; list.hidden=mk; }
 }
 
 /* Mailmeldingen: ontvangers staan in de database onder "meldingen", enkel leesbaar en wijzigbaar voor
@@ -597,12 +711,12 @@ document.getElementById("list").addEventListener("click",e=>{
   toggleFav(b.closest("li").dataset.id);
 });
 document.querySelectorAll(".lang button").forEach(b=>b.onclick=()=>{state.taal=b.dataset.lang; store.set("taal",state.taal); if(DATA) render(); else vertaalStatisch();});
-document.getElementById("moreBtn").onclick=()=>{state.toon+=60; render();};
+document.getElementById("moreBtn").onclick=()=>{ if (state.luik==="markt") state.mkToon+=50; else state.toon+=60; render();};
 ["q","sort","nieuw","open"].forEach(id=>document.getElementById(id).addEventListener("input",()=>{state.toon=60; render();}));
 
 if(!T[state.taal]) state.taal="nl";
 vertaalStatisch();
-laad().then(d=>{DATA=d; DATA.coming_up=DATA.coming_up||[]; if(state.luik!=="favorieten" && !DATA.luiken.some(l=>l.id===state.luik) && !DATA.coming_up.some(l=>"cu:"+l.id===state.luik)) state.luik=DATA.luiken[0].id;
+laad().then(d=>{DATA=d; DATA.coming_up=DATA.coming_up||[]; if(state.luik!=="favorieten" && state.luik!=="markt" && !DATA.luiken.some(l=>l.id===state.luik) && !DATA.coming_up.some(l=>"cu:"+l.id===state.luik)) state.luik=DATA.luiken[0].id;
   // favorieten van vóór de database: vul met de volledige gegevens
   for (const id of Object.keys(state.fav)) if(!state.fav[id]){ const it=alleItems().find(x=>x.id===id); if(it) state.fav[id]=slimItem(it); else delete state.fav[id]; }
   document.getElementById("open").checked = state.luik!=="niet_gegund" && state.luik!=="favorieten"; render(); startFavDb(); startMeld();});
