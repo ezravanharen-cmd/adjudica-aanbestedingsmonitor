@@ -169,7 +169,7 @@ def record(**kw):
 
 TED_URL = "https://api.ted.europa.eu/v3/notices/search"
 TED_VELDEN = ["publication-number", "notice-title", "buyer-name", "buyer-country", "classification-cpv",
-              "publication-date", "notice-type", "contract-nature", "deadline-receipt-tender-date-lot", "links",
+              "publication-date", "notice-type", "contract-nature", "deadline-receipt-tender-date-lot", "deadline-receipt-request-date-lot", "links",
               "description-lot", "framework-agreement-lot", "estimated-value-lot", "estimated-value-cur-lot",
               "procedure-type", "winner-selection-status", "non-award-justification", "received-submissions-type-val"]
 REDEN_LABEL = {
@@ -236,7 +236,8 @@ def ted_naar_record(n):
         id="ted:" + pub, bron="TED", land=(lijst(n.get("buyer-country")) or [""])[0],
         titel=ted_titel(kies_taal(n.get("notice-title"))), beschrijving=kies_taal(n.get("description-lot"))[:1500],
         koper=kies_taal(n.get("buyer-name")), gepubliceerd=datum(n.get("publication-date")),
-        deadline=min([datum(x) for x in lijst(n.get("deadline-receipt-tender-date-lot")) if datum(x)] or [""]),
+        deadline=min([datum(x) for x in lijst(n.get("deadline-receipt-tender-date-lot")) if datum(x)]
+                     or [datum(x) for x in lijst(n.get("deadline-receipt-request-date-lot")) if datum(x)] or [""]),
         cpv=lijst(n.get("classification-cpv")), aard=nat[0] if nat else "", soort=soort,
         raamovereenkomst=(any(x and x != "none" for x in fa) if fa else None),
         niet_gegund=niet, reden_code=reden_code, reden_niet_gegund=reden if niet else "",

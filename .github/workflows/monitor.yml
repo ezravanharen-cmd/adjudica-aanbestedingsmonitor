@@ -2,8 +2,10 @@ name: Aanbestedingsmonitor
 
 on:
   schedule:
-    # werkdagen 05:53 UTC = 06:53 (winter) / 07:53 (zomer) Belgische tijd
-    - cron: "53 4 * * 1-5"
+    # werkdagen 3x per dag (UTC); GitHub start geplande runs vaak met vertraging
+    - cron: "23 4 * * 1-5"
+    - cron: "23 8 * * 1-5"
+    - cron: "23 12 * * 1-5"
   workflow_dispatch:
     inputs:
       dagen:

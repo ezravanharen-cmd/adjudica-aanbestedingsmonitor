@@ -19,7 +19,7 @@
   "luiken": [
     {
       "id": "documenten",
-      "naam": "Drukwerk, documentcommunicatie & betalingen"
+      "naam": "Drukwerk, documentcommunicatie, betalingen & incasso"
     },
     {
       "id": "it",
@@ -256,7 +256,7 @@
     },
     {
       "id": "betalingen_incasso",
-      "naam": "Betalingen & betalingsopvolging (incasso)",
+      "naam": "Betalingen, betalingsopvolging & incasso",
       "luik": "documenten",
       "soort": [
         "oproep"
@@ -264,7 +264,9 @@
       "cpv": [
         "79940000",
         "66172",
-        "66171"
+        "66171",
+        "75242110",
+        "79941000"
       ],
       "trefwoorden": [
         "incasso",
@@ -309,7 +311,35 @@
         "payment service provider",
         "payment platform",
         "PSP",
-        "dunning"
+        "dunning",
+        "incassobureau*",
+        "incassokanto*",
+        "incassobedrijf",
+        "incassopartner",
+        "invorderingsdiensten",
+        "invordering van schulden",
+        "inning van vorderingen",
+        "inning van openstaande",
+        "openstaande vorderingen",
+        "openstaande facturen",
+        "onbetaalde facturen",
+        "wanbetal*",
+        "vorderingenbeheer",
+        "creditmanagement",
+        "credit management",
+        "betalingsachterstand*",
+        "afbetalingsplan*",
+        "minnelijke inning",
+        "gerechtelijke invordering",
+        "recouvrement judiciaire",
+        "agence de recouvrement",
+        "société de recouvrement",
+        "créances impayées",
+        "gestion des créances",
+        "factures impayées",
+        "accounts receivable management",
+        "debt recovery",
+        "receivables management"
       ],
       "uitsluiten": [
         "péage",
@@ -626,7 +656,9 @@
         "64121100",
         "79342100",
         "79940000",
-        "66172000"
+        "66172000",
+        "75242110",
+        "79941000"
       ]
     }
   ],
