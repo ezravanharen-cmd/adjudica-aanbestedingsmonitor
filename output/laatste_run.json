@@ -1,48 +1,48 @@
 {
-  "tijdstip": "2026-12-22T13:11:22",
-  "van": "2026-12-20",
-  "tot": "2026-12-22",
+  "tijdstip": "2026-12-23T09:43:18",
+  "van": "2026-11-23",
+  "tot": "2026-12-23",
   "bronnen": {
     "ted": {
       "ok": true,
-      "aantal": 1514
+      "aantal": 13713
     },
     "tenderned": {
       "ok": true,
-      "aantal": 141
+      "aantal": 2785
     },
     "boamp": {
       "ok": true,
-      "aantal": 265
+      "aantal": 4129
     },
     "pmp_lu": {
       "ok": true,
-      "aantal": 5
+      "aantal": 35
     },
     "eprocurement": {
       "ok": true,
-      "aantal": 303
+      "aantal": 3402
     },
     "coming_up": {
       "ok": true,
-      "aantal": 336
+      "aantal": 348
     },
     "marktanalyse": {
       "ok": true,
-      "aantal": 4298,
+      "aantal": 4348,
       "zoekwijze": "cpv-prefix"
     }
   },
-  "nieuw": 117,
+  "nieuw": 99,
   "nieuw_per_profiel": {
-    "niet_gegund": 44,
-    "eenmalige_levering": 28,
-    "betalingen_incasso": 2,
-    "consultancy": 14,
-    "ux_design": 4,
-    "it_diensten": 27,
-    "algemeen_drukwerk": 5,
-    "postdiensten": 2,
-    "transactioneel_drukwerk": 3
+    "betalingen_incasso": 4,
+    "ux_design": 5,
+    "it_diensten": 17,
+    "niet_gegund": 35,
+    "eenmalige_levering": 29,
+    "consultancy": 6,
+    "algemeen_drukwerk": 8,
+    "transactioneel_drukwerk": 2,
+    "ai": 2
   }
 }
