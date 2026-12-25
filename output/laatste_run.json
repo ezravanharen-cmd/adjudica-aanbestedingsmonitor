@@ -1,5 +1,5 @@
 {
-  "tijdstip": "2026-12-25T16:50:39",
+  "tijdstip": "2026-12-25T19:52:38",
   "van": "2026-12-24",
   "tot": "2026-12-25",
   "bronnen": {
@@ -9,7 +9,7 @@
     },
     "tenderned": {
       "ok": true,
-      "aantal": 96
+      "aantal": 100
     },
     "boamp": {
       "ok": true,
@@ -33,6 +33,9 @@
       "zoekwijze": "cpv-prefix"
     }
   },
-  "nieuw": 0,
-  "nieuw_per_profiel": {}
+  "nieuw": 2,
+  "nieuw_per_profiel": {
+    "it_diensten": 1,
+    "niet_gegund": 1
+  }
 }
