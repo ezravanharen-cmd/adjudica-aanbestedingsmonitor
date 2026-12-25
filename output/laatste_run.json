@@ -1,19 +1,19 @@
 {
-  "tijdstip": "2026-12-25T12:39:31",
-  "van": "2026-12-23",
+  "tijdstip": "2026-12-25T16:50:39",
+  "van": "2026-12-24",
   "tot": "2026-12-25",
   "bronnen": {
     "ted": {
       "ok": true,
-      "aantal": 1391
+      "aantal": 640
     },
     "tenderned": {
       "ok": true,
-      "aantal": 283
+      "aantal": 96
     },
     "boamp": {
       "ok": true,
-      "aantal": 251
+      "aantal": 85
     },
     "pmp_lu": {
       "ok": true,
@@ -21,7 +21,7 @@
     },
     "eprocurement": {
       "ok": true,
-      "aantal": 281
+      "aantal": 117
     },
     "coming_up": {
       "ok": true,
