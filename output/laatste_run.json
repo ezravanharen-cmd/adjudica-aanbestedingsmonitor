@@ -1,7 +1,7 @@
 {
-  "tijdstip": "2026-12-24T19:59:54",
+  "tijdstip": "2026-12-25T12:39:31",
   "van": "2026-12-23",
-  "tot": "2026-12-24",
+  "tot": "2026-12-25",
   "bronnen": {
     "ted": {
       "ok": true,
@@ -9,7 +9,7 @@
     },
     "tenderned": {
       "ok": true,
-      "aantal": 281
+      "aantal": 283
     },
     "boamp": {
       "ok": true,
@@ -17,11 +17,11 @@
     },
     "pmp_lu": {
       "ok": true,
-      "aantal": 5
+      "aantal": 6
     },
     "eprocurement": {
       "ok": true,
-      "aantal": 277
+      "aantal": 281
     },
     "coming_up": {
       "ok": true,
@@ -33,12 +33,6 @@
       "zoekwijze": "cpv-prefix"
     }
   },
-  "nieuw": 6,
-  "nieuw_per_profiel": {
-    "niet_gegund": 2,
-    "eenmalige_levering": 2,
-    "it_diensten": 1,
-    "algemeen_drukwerk": 1,
-    "ux_design": 1
-  }
+  "nieuw": 0,
+  "nieuw_per_profiel": {}
 }
