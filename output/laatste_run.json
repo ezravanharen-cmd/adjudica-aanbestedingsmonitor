@@ -1,5 +1,5 @@
 {
-  "tijdstip": "2026-12-28T20:15:22",
+  "tijdstip": "2026-12-28T23:47:03",
   "van": "2026-12-27",
   "tot": "2026-12-28",
   "bronnen": {
@@ -33,10 +33,6 @@
       "zoekwijze": "cpv-prefix"
     }
   },
-  "nieuw": 6,
-  "nieuw_per_profiel": {
-    "niet_gegund": 3,
-    "eenmalige_levering": 1,
-    "algemeen_drukwerk": 2
-  }
+  "nieuw": 0,
+  "nieuw_per_profiel": {}
 }
