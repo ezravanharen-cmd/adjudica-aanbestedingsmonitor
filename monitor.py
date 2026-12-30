@@ -407,12 +407,18 @@ def haal_pmp_lu(cfg, van, tot):
                        and not re.search(r"[A-Z]{2}", t)][:6]
     termen = list(dict.fromkeys(termen))
     gezien, uit = set(), []
+    mislukt = 0
     for t in termen:
         url = PMP + "?" + urllib.parse.urlencode({"page": "Entreprise.EntrepriseAdvancedSearch", "AllCons": "", "keyWord": t})
         try:
-            pagina = http(url, timeout=60).decode("utf-8", "replace")
+            pagina = http(url, timeout=25, pogingen=2).decode("utf-8", "replace")
+            mislukt = 0
         except Exception as e:  # noqa
             log.warning("pmp.lu '%s': %s", t, e)
+            mislukt += 1
+            if mislukt >= 3:
+                # portaal onbereikbaar: niet de hele run laten wachten
+                raise IOError("pmp.lu niet bereikbaar (3 zoektermen na elkaar mislukt)")
             continue
         blokken = re.split(r'<div id="row-consultation-', pagina)[1:]
         for b in blokken:
