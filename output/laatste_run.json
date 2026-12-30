@@ -1,5 +1,5 @@
 {
-  "tijdstip": "2026-12-30T14:18:29",
+  "tijdstip": "2026-12-30T17:18:59",
   "van": "2026-12-29",
   "tot": "2026-12-30",
   "bronnen": {
@@ -9,11 +9,11 @@
     },
     "tenderned": {
       "ok": true,
-      "aantal": 85
+      "aantal": 88
     },
     "boamp": {
       "ok": true,
-      "aantal": 140
+      "aantal": 165
     },
     "pmp_lu": {
       "ok": true,
@@ -21,7 +21,7 @@
     },
     "eprocurement": {
       "ok": true,
-      "aantal": 122
+      "aantal": 131
     },
     "coming_up": {
       "ok": true,
@@ -33,6 +33,10 @@
       "zoekwijze": "cpv-prefix"
     }
   },
-  "nieuw": 0,
-  "nieuw_per_profiel": {}
+  "nieuw": 3,
+  "nieuw_per_profiel": {
+    "it_diensten": 1,
+    "eenmalige_levering": 2,
+    "niet_gegund": 1
+  }
 }
