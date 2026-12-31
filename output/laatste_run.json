@@ -1,27 +1,27 @@
 {
-  "tijdstip": "2026-12-31T13:30:27",
-  "van": "2026-12-29",
+  "tijdstip": "2026-12-31T17:32:40",
+  "van": "2026-12-30",
   "tot": "2026-12-31",
   "bronnen": {
     "ted": {
       "ok": true,
-      "aantal": 910
+      "aantal": 627
     },
     "tenderned": {
       "ok": true,
-      "aantal": 127
+      "aantal": 86
     },
     "boamp": {
       "ok": true,
-      "aantal": 194
+      "aantal": 107
     },
     "pmp_lu": {
-      "ok": true,
-      "aantal": 1
+      "ok": false,
+      "fout": "pmp.lu niet bereikbaar (3 zoektermen na elkaar mislukt)"
     },
     "eprocurement": {
       "ok": true,
-      "aantal": 149
+      "aantal": 62
     },
     "coming_up": {
       "ok": true,
@@ -33,15 +33,6 @@
       "zoekwijze": "cpv-prefix"
     }
   },
-  "nieuw": 29,
-  "nieuw_per_profiel": {
-    "it_diensten": 3,
-    "consultancy": 1,
-    "niet_gegund": 16,
-    "eenmalige_levering": 7,
-    "transactioneel_drukwerk": 2,
-    "postdiensten": 2,
-    "algemeen_drukwerk": 2,
-    "betalingen_incasso": 2
-  }
+  "nieuw": 0,
+  "nieuw_per_profiel": {}
 }
