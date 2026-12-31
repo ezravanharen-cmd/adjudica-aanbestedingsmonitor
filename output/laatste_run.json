@@ -1,5 +1,5 @@
 {
-  "tijdstip": "2026-12-31T17:32:40",
+  "tijdstip": "2026-12-31T21:00:30",
   "van": "2026-12-30",
   "tot": "2026-12-31",
   "bronnen": {
@@ -13,7 +13,7 @@
     },
     "boamp": {
       "ok": true,
-      "aantal": 107
+      "aantal": 108
     },
     "pmp_lu": {
       "ok": false,
