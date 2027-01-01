@@ -1,7 +1,7 @@
 {
-  "tijdstip": "2026-12-31T21:00:30",
+  "tijdstip": "2027-01-01T13:57:43",
   "van": "2026-12-30",
-  "tot": "2026-12-31",
+  "tot": "2027-01-01",
   "bronnen": {
     "ted": {
       "ok": true,
@@ -9,7 +9,7 @@
     },
     "tenderned": {
       "ok": true,
-      "aantal": 86
+      "aantal": 87
     },
     "boamp": {
       "ok": true,
@@ -21,18 +21,20 @@
     },
     "eprocurement": {
       "ok": true,
-      "aantal": 62
+      "aantal": 64
     },
     "coming_up": {
       "ok": true,
-      "aantal": 362
+      "aantal": 356
     },
     "marktanalyse": {
       "ok": true,
-      "aantal": 4429,
+      "aantal": 0,
       "zoekwijze": "cpv-prefix"
     }
   },
-  "nieuw": 0,
-  "nieuw_per_profiel": {}
+  "nieuw": 1,
+  "nieuw_per_profiel": {
+    "eenmalige_levering": 1
+  }
 }
