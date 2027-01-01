@@ -1,5 +1,5 @@
 {
-  "tijdstip": "2027-01-01T17:49:31",
+  "tijdstip": "2027-01-01T21:09:35",
   "van": "2026-12-31",
   "tot": "2027-01-01",
   "bronnen": {
@@ -9,7 +9,7 @@
     },
     "tenderned": {
       "ok": true,
-      "aantal": 51
+      "aantal": 52
     },
     "boamp": {
       "ok": true,
